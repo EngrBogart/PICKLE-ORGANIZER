@@ -79,7 +79,7 @@ function load(){let j=null;try{j=localStorage.getItem(KEY)}catch(e){saveBad=true
  DB.list.forEach(s=>s.S.live.forEach(l=>{if(l.st=='play'&&Date.now()-l.at>108e5)l.st='pause'}))}
 function save(){if(!DB)return;const s=ses();if(s&&S)s.S=S;const j=JSON.stringify(DB);if(j==lastJson)return;try{localStorage.setItem(KEY,j);lastJson=j;savedAt=Date.now();saveBad=false}catch(e){saveBad=true}changed()}
 const ses=()=>DB.list.find(s=>s.id==V.sid);
-let S=null,V={home:true,sid:null,div:0,tab:'play',rd:'w',adv:0,tv:false},past=[],T=0,dlg=null;
+let S=null,V={home:true,sid:null,div:0,tab:'play',rd:'w',adv:0,tv:false,pt:null},past=[],T=0,dlg=null;
 
 /* ---- every change goes through here: works out the knock-on effects, asks if needed, then can be undone ---- */
 function change(msg,mut,{ask,log,yes='Continue',cheer}={}){const before=clone(S),i=V.div,c0=calc(S.D[i]);mut(S.D[i]);const c1=calc(S.D[i]),d=S.D[i],all=[...d.gm,...d.ms];

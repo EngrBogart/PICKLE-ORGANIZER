@@ -4,7 +4,7 @@
 const SITE='https://engrbogart.github.io/PICKLE-ORGANIZER/';
 let linkOff=false;
 const role=()=>get(MKEY,{}).role||'view',scorer=()=>!!LINK&&role()=='score';
-const MAY={view:['tab','div','rd','tv','tvx'],score:['tab','div','rd','tv','tvx','start','pause','resume','halt','stop','score','w','l','save','clear','odone','go','x','undo']};
+const MAY={view:['tab','div','rd','tv','tvx'],score:['tab','div','rd','tv','tvx','start','pause','resume','halt','stop','score','w','l','save','clear','odone','go','x','undo','pts','ptx','ptfirst','ptadd','ptserve','ptout','ptundo','ptsave']};
 const may=a=>!LINK||MAY[role()].includes(a);
 /* takes away the buttons this link can't use. Matches stay visible, but can't be tapped */
 function trim(){if(!LINK)return;for(const b of document.querySelectorAll('[data-a]')){const ok=may(b.dataset.a);if(b.closest('.hdr'))b.style.display=ok?'':'none';else if(!ok)b.matches('.bm,.gm')?b.disabled=true:b.remove()}
