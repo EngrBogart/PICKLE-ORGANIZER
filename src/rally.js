@@ -66,7 +66,7 @@ function face(g,x,y,z,p){const L=p.L,E=(a,b,c,d,f)=>{g.fillStyle=f;g.beginPath()
  const shut=p.tm%3.200<.13;for(const q of[-.36,.36])if(shut){g.strokeStyle='#1b1a22';g.lineWidth=.1;g.beginPath();g.moveTo(q-.15,.12);g.lineTo(q+.15,.12);g.stroke()}else{E(q,.1,.2,.21,'#fff');E(q,.11,.125,.14,'#1b1a22');E(q+.05,.05,.04,.04,'#fff')}
  if(L.x=='glass'){g.strokeStyle='#1b1a22';g.lineWidth=.09;for(const q of[-.36,.36]){g.beginPath();g.arc(q,.1,.31,0,7);g.stroke()}}
  g.strokeStyle=L.beard?'#fff':'#8a3b2c';g.lineWidth=.11;g.beginPath();g.moveTo(-.2,.62);g.quadraticCurveTo(0,.7,.22,.58);g.stroke();g.restore()}
-const played=l=>(l.el||0)+(l.st=='play'?Date.now()-l.at:0),clock=l=>{const s=Math.floor(played(l)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const played=l=>(l.el||0)+(l.st=='play'?Math.max(0,Date.now()-l.at):0),clock=l=>{const s=Math.floor(played(l)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 /* one animation per match: live ones by "division:match", the next ones waiting on the bench by "n:division:match" */
 function simOf(key){if(key=='home'){let h=sims.get(key);if(!h){const L=sorted().flatMap(s=>s.S.D).filter(d=>d.teams.length>1),d=L.find(d=>!single(d))||L[0];if(!d)return null;h=newSim(d,{a:d.teams[0].id,b:d.teams[1].id});enter(h);sims.set(key,h)}return h}if(!S)return null;const q=key.split(':'),n=q[0]=='n'&&q.shift(),d=S.D[q[0]],o=calc(d)[q[1]],l=n?null:liveOf(+q[0],q[1]);if(!o?.a||!o?.b)return null;const sig=JSON.stringify([o.a,o.b].map(i=>{const t=tm(d,i);return[t.players,t.av]}));let s=sims.get(key);if(!s||s.sig!=sig){s=newSim(d,o);s.sig=sig;if(l?.st=='play')enter(s);sims.set(key,s)}return s}
 let raf=0,last=0;const calm=matchMedia('(prefers-reduced-motion:reduce)');

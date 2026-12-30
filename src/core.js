@@ -67,13 +67,15 @@ function fromOld(o,name,date){if(!o||!Array.isArray(o.divs)||!o.divs.length)thro
   return d})}}}
 
 /* ---- sessions, saved in this browser (and online, see cloud.js) ---- */
-const KEY='pickleball-sessions-v1';let DB=null,saveBad=false,savedAt=0,lastJson='';
+/* a share link (see link.js) keeps its own copy, apart from an organizer's sessions in the same browser */
+const LINK=(()=>{try{return/^#(watch|score)=([0-9a-f]{32})$/.exec(location.hash)}catch(e){return null}})();
+const KEY=LINK?'pickleball-link-'+LINK[2]:'pickleball-sessions-v1';let DB=null,saveBad=false,savedAt=0,lastJson='';
 const okId=s=>typeof s=='string'&&/^[\w-]{1,40}$/.test(s),okN=n=>Number.isInteger(n)&&n>=0&&n<1000;
 function okSession(s){try{return okId(s.id)&&typeof s.name=='string'&&/^\d{4}-\d\d-\d\d$/.test(s.date)&&okN(s.S.courts)&&s.S.courts>0&&s.S.courts<9&&s.S.D.length>0&&s.S.live.every(l=>okId(l.id)&&s.S.D[l.div]&&['play','pause','stop'].includes(l.st))&&s.S.D.every(d=>{const T=new Set(d.teams.map(t=>t.id)),M=[...d.gm,...d.ms];const has=x=>x==null||T.has(x);
  return okId(d.id)&&CAT[d.cat]&&SKL[d.skill]&&['reg','groups','bracket','open'].includes(d.phase)&&(isOpen(d)?okOpen(d):!d.cat.startsWith('play_'))&&[d.cfg.t,d.cfg.w,d.bs.semi,d.bs.final].every(okN)&&d.teams.every(t=>okId(t.id)&&typeof t.name=='string'&&t.players.length==t.av.length&&t.players.every(p=>typeof p=='string')&&t.av.every(a=>['','male','female','other'].includes(a.g)&&Number.isFinite(a.s)))&&d.groups.every(g=>/^Group [A-Z]$/.test(g.name)&&g.ids.every(has))&&M.every(m=>okId(m.id)&&/^[A-Z]\d+$/.test(m.label)&&['group','winners','losers','final','open'].includes(m.stage)&&okN(m.round)&&okN(m.num)&&has(m.a)&&has(m.b)&&[m.next,m.loserNext].every(x=>x==null||M.some(y=>y.id==x)))&&Object.entries(d.seeds).every(([k,x])=>okId(k)&&has(x.a)&&has(x.b))&&Object.values(d.res).every(r=>has(r.a)&&has(r.b)&&has(r.w)&&(r.ff||r.ns||okN(r.sa)&&okN(r.sb)))&&Array.isArray(d.log)&&calc(d)})}catch(e){return false}}
 function load(){let j=null;try{j=localStorage.getItem(KEY)}catch(e){saveBad=true}
  if(j)try{const o=JSON.parse(j);if(o.v==1&&Array.isArray(o.list)){DB=o;lastJson=j;savedAt=Date.now()}}catch(e){}
- if(!DB){if(j)try{localStorage.setItem(KEY+'-unreadable',j)}catch(e){}DB={v:1,list:[]};if(OLD){const s=fromOld(OLD,'San Isidro Tournament','2026-12-29');s.lock=true;DB.list.push(s)}save()}
+ if(!DB){if(j)try{localStorage.setItem(KEY+'-unreadable',j)}catch(e){}DB={v:1,list:[]};if(OLD&&!LINK){const s=fromOld(OLD,'San Isidro Tournament','2026-12-29');s.lock=true;DB.list.push(s)}save()}
  DB.list.forEach(s=>s.S.live.forEach(l=>{if(l.st=='play'&&Date.now()-l.at>108e5)l.st='pause'}))}
 function save(){if(!DB)return;const s=ses();if(s&&S)s.S=S;const j=JSON.stringify(DB);if(j==lastJson)return;try{localStorage.setItem(KEY,j);lastJson=j;savedAt=Date.now();saveBad=false}catch(e){saveBad=true}changed()}
 const ses=()=>DB.list.find(s=>s.id==V.sid);
