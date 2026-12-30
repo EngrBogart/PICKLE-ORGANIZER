@@ -1,6 +1,6 @@
 # Pickleball Tournaments
 
-A tournament manager in one file. Open `index.html` in a browser. It works without internet.
+A tournament manager in one file. Open `index.html` in a browser and sign in. Signing in needs internet. After that it works without, and saves online when the connection is back.
 
 For a tournament:
 
@@ -20,9 +20,26 @@ Courts have start, pause, stop and a match clock. A score takes two taps. Teams 
 
 ## Saving
 
-Sessions are saved in the browser you use. Use **Back up** after each event, and **Open a backup** to bring a session back or move it to another device. Backups from the earlier Tournament Manager open too.
+Sessions are saved in the browser you use and online, so organizers see the same sessions on every device they sign in on. If two organizers change the same session at once, the changes are combined. If they can't be, both versions are kept. Signing out (**Account** on the home page) clears the sessions from that browser.
+
+Use **Back up** after each event, and **Open a backup** to bring a session back. Backups from the earlier Tournament Manager open too.
 
 Backups contain players' names. The `private/` folder is ignored by Git, so keep them there.
+
+## Accounts
+
+Accounts and sessions are stored in the Supabase project `pickle-organizer`. There is no sign-up page. To add an organizer:
+
+1. In Supabase, open **Authentication > Users > Add user > Create new user**. Enter their email and a password, and leave **Auto Confirm User** on.
+2. In the **SQL Editor**, run this with their email:
+
+   ```sql
+   insert into public.organizers (user_id) select id from auth.users where email = 'name@example.com';
+   ```
+
+An account that is not on the organizer list can't see or change anything. To remove an organizer, delete the user in **Authentication > Users**. The database rules are in `supabase/migrations`.
+
+On Supabase's free plan, a project pauses after about a week with little use. Supabase emails the owner, who can restore it from the dashboard. Devices already signed in keep working in the meantime and save online afterwards.
 
 ## Changing the app
 
@@ -35,6 +52,7 @@ Edit the files in `src/`, then run `python build.py`.
 | `src/looks.js` | How each figurine looks |
 | `src/rally.js` | Bird's-eye animation, confetti |
 | `src/open.js` | Open play: the rotation and its screens |
+| `src/cloud.js` | Login, saving online, combining changes from two devices |
 | `src/views.js` | Screens, forms and the homepage |
 
 The Archivo font is used under the SIL Open Font License (`src/archivo-LICENSE.txt`).

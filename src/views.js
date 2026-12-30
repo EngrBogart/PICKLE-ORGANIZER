@@ -96,9 +96,9 @@ function openDlg(focus){const e=$('dlg'),d=S&&!V.home?D():null,c=d&&calc(d),hd=(
   +opt('a','Edit figurines','Set gender or pick a new look',edit(t),dlg.o=='a'))}
  if(dlg.k=='reg')h=hd(single(d)?'Register a player':'Register a team',lbl(d))+(dlg.e?`<p class="err" role="alert">${esc(dlg.e)}</p>`:'')+dlg.p.map((_,i)=>pform(i,dlg.p.length>1?`Player ${i+1} name`:'Player name')).join('')+(dlg.p.length>1?`<label for="tnm" style="margin-top:16px">Team name (optional)<input id="tnm" autocomplete="off" value="${esc(dlg.tn)}"></label>`:'')+`<button class="go full" data-a="regs">Register</button><button class="full" style="margin-top:8px" data-a="regm">Register and add another</button>`;
  if(dlg.k=='ask')h=hd(dlg.title,'You can undo this afterwards.')+(dlg.items.length?`<ul>${dlg.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p style="margin-bottom:16px">No other match changes right now.</p>')+`<div class="row"><button class="go" data-a="go">${esc(dlg.yes)}</button><button data-a="x">Cancel</button></div>`;
- if(d&&isOpen(d))h+=openDlgs(hd,d);h+=homeDlg(hd);
+ if(d&&isOpen(d))h+=openDlgs(hd,d);h+=homeDlg(hd)+cloudDlg(hd);
  e.innerHTML=h;if(!e.open)e.showModal();wake();if(focus)$(focus)?.focus()}
-function render(){if(S)S.D.forEach((d,i)=>plan(i));save();remember();document.body.classList.toggle('home',V.home);if(V.home){$('tv').hidden=true;document.body.style.overflow='';$('nm').textContent='Pickleball Tournaments';$('app').innerHTML=homeView();foot();wake();return}
+function render(){if(S)S.D.forEach((d,i)=>plan(i));save();remember();document.body.classList.toggle('home',V.home);document.body.classList.toggle('gate',gated());if(gated()){$('tv').hidden=true;document.body.style.overflow='';$('nm').textContent='Pickleball Tournaments';$('app').innerHTML=loginView();return}if(V.home){$('tv').hidden=true;document.body.style.overflow='';$('nm').textContent='Pickleball Tournaments';$('app').innerHTML=homeView();foot();wake();return}
  const d=D(),c=calc(d);$('nm').textContent=ses().name;$('undo').disabled=!past.length;
  $('seg').innerHTML=S.D.map((x,i)=>`<button data-a="div" data-v="${i}" aria-pressed="${i==V.div}">${CAT[x.cat].replace(/^Open (?!Play)/,'')}${S.D.filter(y=>y.cat==x.cat).length>1?' '+SKL[x.skill]:''}</button>`).join('');foot();
  const op=isOpen(d),tabs=op?Object.keys(oview):Object.keys(ICON);if(!tabs.includes(V.tab))V.tab='play';$('nav').innerHTML=tabs.map(k=>`<button data-a="tab" data-v="${k}"${V.tab==k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${op&&k=='teams'?'Players':k[0].toUpperCase()+k.slice(1)}</button>`).join('');
@@ -114,7 +114,7 @@ let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!=rw){rw=innerWidt
 const lbl=d=>isOpen(d)?CAT[d.cat]:CAT[d.cat]+' '+SKL[d.skill];
 const remember=()=>{try{sessionStorage.setItem(KEY+'-view',JSON.stringify({home:V.home,sid:V.sid,div:V.div,tab:V.tab}))}catch(e){}};
 const status=d=>{const c=calc(d),n=d.ms.filter(m=>d.res[m.id]).length;return isOpen(d)?`${d.roster.length} ${d.roster.length==1?'player':'players'}, ${games(Object.keys(d.res).length)} finished`:c.champ?'Champion: '+nm(d,c.champ):d.phase=='reg'?`Registration, ${d.teams.length} so far`:d.phase=='groups'?`Round robin, ${d.gm.filter(m=>c[m.id].st=='done').length} of ${d.gm.length} played`:n?`Double elimination, ${n} played`:'Double elimination, ready to start'};
-const foot=()=>{$('foot').innerHTML=saveBad?'<b class="neg">This browser isn’t letting the app save. Make a backup before you close the page.</b>':`Saved in this browser${savedAt?' at '+new Date(savedAt).toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'}):''}. Make a backup after each event.`;$('fb').hidden=V.home};
+const foot=()=>{$('foot').innerHTML=saveBad?'<b class="neg">This browser isn’t letting the app save. Make a backup before you close the page.</b>':(cloudOn?netText():`Saved in this browser${savedAt?' at '+new Date(savedAt).toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'}):''}.`)+' Make a backup after each event.';$('fb').hidden=V.home};
 const sorted=()=>[...DB.list].reverse().sort((a,b)=>b.date.localeCompare(a.date)); // newest first
 function homeView(){const L=sorted(),f=L[0];
  return`<div class="band hero"><div class="wrap"><div><h2>Ready for the next match?</h2><p>Run a tournament from groups to bracket, or an open play that keeps everyone rotating.</p><div class="row"><button class="pri" data-a="new">New session</button>${f?`<button data-a="open" data-v="${f.id}">Open ${esc(f.name)}</button>`:''}</div></div><div class="ct play"><div class="s"></div><div class="k"></div><div class="k"></div><div class="s"></div><i class="bn"></i><i class="bn r"></i><canvas data-sim="home" aria-hidden="true"></canvas></div></div></div>
@@ -156,7 +156,7 @@ Object.assign(A,{
  opts(id){const s=DB.list.find(x=>x.id==id);dlg={k:'opts',id,n:s.name,date:s.date};openDlg()},
  oks(){const s=DB.list.find(x=>x.id==dlg.id);if(!dlg.n.trim()||!okDate(dlg.date))return;s.name=dlg.n.trim();s.date=dlg.date;close();render();toast('Changes saved',false)},
  lock(){const s=DB.list.find(x=>x.id==dlg.id);s.lock=!s.lock;dlg.sure=false;render();openDlg()},
- del(){if(!dlg.sure){dlg.sure=true;return openDlg()}const s=DB.list.find(x=>x.id==dlg.id);if(s.lock)return;DB.list=DB.list.filter(x=>x!=s);sims.delete('home');close();render();toast(s.name+' deleted',false)},
+ del(){if(!dlg.sure){dlg.sure=true;return openDlg()}const s=DB.list.find(x=>x.id==dlg.id);if(s.lock)return;DB.list=DB.list.filter(x=>x!=s);if(cloudOn)put(XKEY,[...get(XKEY,[]),s.id]);sims.delete('home');close();render();toast(s.name+' deleted',false)},
  async bak(id){save();const s=DB.list.find(x=>x.id==(id||V.sid)),j=JSON.stringify({app:'pickleball-tournaments',v:1,session:s});
   if(framed){const dl=await Promise.race([window.claude?.use?.('downloads'),new Promise(r=>setTimeout(r,4000))]).catch(()=>null);
    if(dl)try{await dl.save({filename:fileName(s),data:j});return toast('Backup saved',false)}catch(e){}
@@ -165,10 +165,10 @@ Object.assign(A,{
 });
 document.addEventListener('change',e=>{const q=e.target.dataset.a2;if(e.target.id=='adv')V.adv=+e.target.value;if(e.target.id=='rst')restoreFile(e.target);if(q&&dlg){if(q=='from')dlg.from=e.target.value;else dlg.div[e.target.dataset.i][q=='cat'?0:1]=e.target.value;openDlg(e.target.id)}});
 /* another window on this device (such as a TV screen) changed something */
-addEventListener('storage',e=>{if(e.key!=KEY||!e.newValue)return;try{DB=JSON.parse(e.newValue)}catch(x){return}lastJson=e.newValue;savedAt=Date.now();if(!V.home){const s=ses();if(!s)return A.home();S=s.S;V.div=Math.min(V.div,S.D.length-1);past=[]}if(!$('dlg').open)render()});
+addEventListener('storage',e=>{if(e.key==KEY&&e.newValue&&!gated())take(e.newValue)});
 load();
 try{const o=JSON.parse(sessionStorage.getItem(KEY+'-view'));if(o&&!o.home&&DB.list.some(s=>s.id==o.sid)){V={...V,...o,tv:false};S=ses().S;V.div=Math.min(V.div,S.D.length-1)}}catch(e){}
-render();
+render();soon(0);
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({dlg:dlg&&dlg.k!='ask'?dlg:null}));hot?.ready?.(x=>{if(x?.dlg)try{dlg=x.dlg;openDlg()}catch(e){close()}});
 window.__t={calc,sims,seated,A,doubleElim,okSession,fromOld,get S(){return S},get DB(){return DB},get V(){return V},get dlg(){return dlg}};
 }
