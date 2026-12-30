@@ -7,7 +7,9 @@ const read = name => fs.readFileSync(path.join(src, name), 'utf8');
 // The parts of the app the tests use. The app keeps them inside a block, so they are handed out at its end.
 const NAMES = 'sizes,drawGroups,standings,advancing,doubleElim,calc,target,newDiv,okSession,fromOld,change,A';
 const END = /\}\s*<\/script><\/body><\/html>\s*$/;
-const code = ['core.js', 'looks.js', 'rally.js', 'views.js'].map(read).join('').replace('/*DATA*/', 'null');
+// build.py says which files make up the app, and in what order
+const files = [...fs.readFileSync(path.join(__dirname, '..', 'build.py'), 'utf8').matchAll(/read\("(\w+\.js)"\)/g)].map(m => m[1]);
+const code = files.map(read).join('').replace('/*DATA*/', 'null');
 if (!END.test(code)) throw Error('src/views.js no longer ends the way tests/app.js expects');
 const program = `"use strict";{${code.replace(END, '')}
 return{${NAMES},get S(){return S},get DB(){return DB},get V(){return V},get dlg(){return dlg},get past(){return past}}}`;
