@@ -1,8 +1,8 @@
 const OLD=/*DATA*/;
 const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),clone=o=>JSON.parse(JSON.stringify(o));
 const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4),low=s=>s.trim().toLowerCase();
-const CAT={open_singles:'Open Singles',open_doubles:'Open Doubles',mens_singles:'Men’s Singles',womens_singles:'Women’s Singles',mens_doubles:'Men’s Doubles',womens_doubles:'Women’s Doubles',mixed_doubles:'Mixed Doubles'};
-const SKL={beginner_low:'Beginner Low',beginner_high:'Beginner High',beginner:'Beginner',novice_low:'Novice Low',novice_high:'Novice High',novice:'Novice',intermediate:'Intermediate',professional:'Professional'};
+const CAT={open_singles:'Open Singles',open_doubles:'Open Doubles',mens_singles:'Men’s Singles',womens_singles:'Women’s Singles',mens_doubles:'Men’s Doubles',womens_doubles:'Women’s Doubles',mixed_doubles:'Mixed Doubles',play_doubles:'Open Play Doubles',play_singles:'Open Play Singles'};
+const SKL={beginner_low:'Beginner Low',beginner_high:'Beginner High',beginner:'Beginner',novice_low:'Novice Low',novice_high:'Novice High',novice:'Novice',intermediate:'Intermediate',professional:'Professional',all:'All levels'};
 const single=d=>d.cat.endsWith('singles'),today=()=>{const t=new Date();return[t.getFullYear(),t.getMonth()+1,t.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
 const nice=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).toLocaleDateString('en',{month:'long',day:'numeric',year:'numeric'})};
 const newDiv=(cat,skill,cfg,bs,teams=[])=>({id:uid(),cat,skill,cfg,bs,phase:'reg',teams,groups:[],gm:[],ms:[],seeds:{},res:{},out:{},log:[]});
@@ -10,9 +10,9 @@ const newDiv=(cat,skill,cfg,bs,teams=[])=>({id:uid(),cat,skill,cfg,bs,phase:'reg
 /* ---- names of rounds and points to play to ---- */
 const top=(d,s)=>Math.max(0,...d.ms.filter(m=>m.stage==s).map(m=>m.round));
 const rname=(d,s,r)=>{const R=top(d,s);return r==R?'Final':r==R-1?'Semifinal':s=='winners'&&r==R-2&&R>3?'Quarterfinal':'Round '+r};
-const stage=(m,d=D())=>m.stage=='group'?`Group ${m.g}, round ${m.round}`:m.stage=='final'?(m.id=='gf1'?'Grand final':'Deciding final'):(m.stage=='winners'?'Winners ':'Losers ')+rname(d,m.stage,m.round).toLowerCase();
-const target=(d,m)=>{if(m.stage=='group')return d.cfg.t;if(m.stage=='final')return d.bs.final;const R=top(d,m.stage);return m.round==R?d.bs.final:m.round==R-1?d.bs.semi:d.cfg.t};
-const ml=d=>d.phase=='bracket'?d.ms:d.phase=='groups'?d.gm:[];
+const stage=(m,d=D())=>m.stage=='open'?'Open play':m.stage=='group'?`Group ${m.g}, round ${m.round}`:m.stage=='final'?(m.id=='gf1'?'Grand final':'Deciding final'):(m.stage=='winners'?'Winners ':'Losers ')+rname(d,m.stage,m.round).toLowerCase();
+const target=(d,m)=>{if(m.stage=='group'||m.stage=='open')return d.cfg.t;if(m.stage=='final')return d.bs.final;const R=top(d,m.stage);return m.round==R?d.bs.final:m.round==R-1?d.bs.semi:d.cfg.t};
+const ml=d=>d.phase=='bracket'?d.ms:d.phase=='groups'||isOpen(d)?d.gm:[];
 
 /* ---- drawing groups: 4 to 6 teams each where possible, everyone plays everyone in their group ---- */
 const sizes=n=>{if(n==7)return[4,3];if(n<4)return[n];const c=Math.ceil(n/6),b=Math.floor(n/c),r=n%c,z=Array.from({length:c},(_,i)=>b+(i<r?1:0));return Math.min(...z)<4?[n]:z};
@@ -36,7 +36,7 @@ const advancing=(d,k)=>standings(d).flatMap(s=>s.rows).filter(r=>r.pos<=k&&!d.ou
 /* ---- results engine: worked out from seeds + results every time, so any change is safe to undo ---- */
 function calc(d){const by={},feed={},out={};
  const judge=(o,a,b,r)=>{const ok=r&&r.a===a&&r.b===b,A=a&&!d.out[a],B=b&&!d.out[b];o.stale=!!r&&!ok;
-  if(ok){o.st='done';o.r=r;o.w=r.w;o.l=r.w===a?b:a;o.how=r.ff?'forfeit':'score'}
+  if(ok){o.st='done';o.r=r;o.w=r.w;o.l=r.ns?null:r.w===a?b:a;o.how=r.ff?'forfeit':r.ns?'no score':'score'}
   else if(!A&&!B)Object.assign(o,{st:'done',w:null,l:null,how:'empty'});
   else if(!A||!B)Object.assign(o,{st:'done',w:A?a:b,l:A?b:a,how:a&&b?'walkover':'bye'});
   else o.st='ready';return o};
@@ -70,7 +70,7 @@ function fromOld(o,name,date){if(!o||!Array.isArray(o.divs)||!o.divs.length)thro
 const KEY='pickleball-sessions-v1';let DB=null,saveBad=false,savedAt=0,lastJson='';
 const okId=s=>typeof s=='string'&&/^[\w-]{1,40}$/.test(s),okN=n=>Number.isInteger(n)&&n>=0&&n<1000;
 function okSession(s){try{return okId(s.id)&&typeof s.name=='string'&&/^\d{4}-\d\d-\d\d$/.test(s.date)&&okN(s.S.courts)&&s.S.courts>0&&s.S.courts<9&&s.S.D.length>0&&s.S.live.every(l=>okId(l.id)&&s.S.D[l.div]&&['play','pause','stop'].includes(l.st))&&s.S.D.every(d=>{const T=new Set(d.teams.map(t=>t.id)),M=[...d.gm,...d.ms];const has=x=>x==null||T.has(x);
- return okId(d.id)&&CAT[d.cat]&&SKL[d.skill]&&['reg','groups','bracket'].includes(d.phase)&&[d.cfg.t,d.cfg.w,d.bs.semi,d.bs.final].every(okN)&&d.teams.every(t=>okId(t.id)&&typeof t.name=='string'&&t.players.length==t.av.length&&t.players.every(p=>typeof p=='string')&&t.av.every(a=>['','male','female','other'].includes(a.g)&&Number.isFinite(a.s)))&&d.groups.every(g=>/^Group [A-Z]$/.test(g.name)&&g.ids.every(has))&&M.every(m=>okId(m.id)&&/^[A-Z]\d+$/.test(m.label)&&['group','winners','losers','final'].includes(m.stage)&&okN(m.round)&&okN(m.num)&&has(m.a)&&has(m.b)&&[m.next,m.loserNext].every(x=>x==null||M.some(y=>y.id==x)))&&Object.entries(d.seeds).every(([k,x])=>okId(k)&&has(x.a)&&has(x.b))&&Object.values(d.res).every(r=>has(r.a)&&has(r.b)&&has(r.w)&&(r.ff||okN(r.sa)&&okN(r.sb)))&&Array.isArray(d.log)&&calc(d)})}catch(e){return false}}
+ return okId(d.id)&&CAT[d.cat]&&SKL[d.skill]&&['reg','groups','bracket','open'].includes(d.phase)&&(isOpen(d)?okOpen(d):!d.cat.startsWith('play_'))&&[d.cfg.t,d.cfg.w,d.bs.semi,d.bs.final].every(okN)&&d.teams.every(t=>okId(t.id)&&typeof t.name=='string'&&t.players.length==t.av.length&&t.players.every(p=>typeof p=='string')&&t.av.every(a=>['','male','female','other'].includes(a.g)&&Number.isFinite(a.s)))&&d.groups.every(g=>/^Group [A-Z]$/.test(g.name)&&g.ids.every(has))&&M.every(m=>okId(m.id)&&/^[A-Z]\d+$/.test(m.label)&&['group','winners','losers','final','open'].includes(m.stage)&&okN(m.round)&&okN(m.num)&&has(m.a)&&has(m.b)&&[m.next,m.loserNext].every(x=>x==null||M.some(y=>y.id==x)))&&Object.entries(d.seeds).every(([k,x])=>okId(k)&&has(x.a)&&has(x.b))&&Object.values(d.res).every(r=>has(r.a)&&has(r.b)&&has(r.w)&&(r.ff||r.ns||okN(r.sa)&&okN(r.sb)))&&Array.isArray(d.log)&&calc(d)})}catch(e){return false}}
 function load(){let j=null;try{j=localStorage.getItem(KEY)}catch(e){saveBad=true}
  if(j)try{const o=JSON.parse(j);if(o.v==1&&Array.isArray(o.list)){DB=o;lastJson=j;savedAt=Date.now()}}catch(e){}
  if(!DB){if(j)try{localStorage.setItem(KEY+'-unreadable',j)}catch(e){}DB={v:1,list:[]};if(OLD){const s=fromOld(OLD,'San Isidro Tournament','2026-12-29');s.lock=true;DB.list.push(s)}save()}
@@ -95,9 +95,9 @@ const A={
  tv(){V.tv=true;render();$('tv').querySelector('button').focus()},tvx(){V.tv=false;render()},
  courts(v){const n=S.courts+ +v;if(n<1||n>8)return;if(S.live.some(l=>l.court>n))return toast(`Finish the match on Court ${S.courts} first`,false);step(()=>S.courts=n)},
  stop(id,di){close();step(()=>S.live=S.live.filter(l=>!(l.div==di&&l.id==id)))},
- score(id,di){if(di!=null)V.div=+di;const o=calc(D())[id];dlg={k:'score',id,w:o.r&&!o.r.ff?o.w:null,l:o.r&&!o.r.ff?Math.min(o.r.sa,o.r.sb):null,had:!!o.r};openDlg()},
+ score(id,di){if(di!=null)V.div=+di;const o=calc(D())[id];dlg={k:'score',id,w:o.r&&!o.r.ff?o.w:null,l:o.r&&!o.r.ff&&!o.r.ns?Math.min(o.r.sa,o.r.sb):null,had:!!o.r};openDlg()},
  w(v){dlg.w=v;openDlg()},l(v){dlg.l=+v;openDlg()},
- save(){const d=D(),o=calc(d)[dlg.id],{id,w,l}=dlg,p=winPts(d,o.m,l);change(`${o.m.label}: ${nm(d,w)} wins ${p}–${l}`,d=>{d.res[id]={a:o.a,b:o.b,w,sa:w==o.a?p:l,sb:w==o.a?l:p}},{yes:'Save score',cheer:{div:V.div,w,score:`${p}–${l}`,label:`${o.m.label} ${stage(o.m)}`}})},
+ save(){const d=D(),o=calc(d)[dlg.id],{id,w,l}=dlg,p=winPts(d,o.m,l);change(`${o.m.label}: ${nm(d,w)} wins ${p}–${l}`,d=>{d.res[id]={a:o.a,b:o.b,w,sa:w==o.a?p:l,sb:w==o.a?l:p,...(isOpen(d)&&{at:d.res[id]?.at??Date.now()})}},{yes:'Save score',cheer:{div:V.div,w,score:`${p}–${l}`,label:`${o.m.label} ${stage(o.m)}`}})},
  clear(){const id=dlg.id,m=ml(D()).find(x=>x.id==id);change(`${m.label} score removed`,d=>delete d.res[id])},
  swap(){const d=D(),x=dlg.t,y=$('sw').value,a=nm(d,x),b=nm(d,y);change(`${a} and ${b} swapped places`,d=>{for(const s of Object.values(d.seeds))for(const k of['a','b'])s[k]=s[k]==x?y:s[k]==y?x:s[k]},{log:`${a} and ${b} swapped bracket places`})},
  ff(id){const d=D(),t=dlg.t,o=calc(d)[id],opp=o.a==t?o.b:o.a;change(`${nm(d,opp)} wins ${o.m.label} by forfeit`,d=>{d.res[id]={a:o.a,b:o.b,w:opp,ff:true}},{log:`${nm(d,t)} forfeited ${o.m.label}`})},
