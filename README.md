@@ -36,7 +36,7 @@ The running score stays on that phone, also after a reload. The organizer and th
 
 ## Saving
 
-Sessions are saved in the browser you use and online, so organizers see the same sessions on every device they sign in on. If two organizers change the same session at once, the changes are combined. If they can't be, both versions are kept. Signing out (**Account** on the home page) clears the sessions from that browser.
+Sessions are saved in the browser you use and online, so you see the same sessions on every device you sign in on. Each organizer sees only the sessions made with their account. The main account sees and can change everyone's, marked with who made them. If a session is changed on two devices at once, the changes are combined. If they can't be, both versions are kept. Signing out (**Account** on the home page) clears the sessions from that browser.
 
 Use **Back up** after each event, and **Open a backup** to bring a session back. Backups from the earlier Tournament Manager open too.
 
@@ -56,14 +56,14 @@ Without internet, both keep the last scores on the phone. Scores entered on the 
 
 Accounts and sessions are stored in the Supabase project `pickle-organizer`. There is no sign-up page. To add an organizer:
 
-1. In Supabase, open **Authentication > Users > Add user > Create new user**. Enter their email and a password, and leave **Auto Confirm User** on.
-2. In the **SQL Editor**, run this with their email:
+1. In Supabase, open **Authentication > Users > Add user > Create new user**. Enter their email and a password, and leave **Auto Confirm User** on. For a username instead of an email, enter it in small letters followed by `@pickle-organizer.invalid`, such as `court1@pickle-organizer.invalid`. They sign in with just `court1`.
+2. In the **SQL Editor**, run this with their email and the name to show on their sessions:
 
    ```sql
-   insert into public.organizers (user_id) select id from auth.users where email = 'name@example.com';
+   insert into public.organizers (user_id, name) select id, 'Court 1' from auth.users where email = 'name@example.com';
    ```
 
-An account that is not on the organizer list can't see or change anything. To remove an organizer, delete the user in **Authentication > Users**. The database rules are in `supabase/migrations`.
+An account that is not on the organizer list can't see or change anything. `sees_all` in `public.organizers` marks the main account. To remove an organizer, delete the user in **Authentication > Users**. The main account keeps their sessions. The database rules are in `supabase/migrations`.
 
 On Supabase's free plan, a project pauses after about a week with little use. Supabase emails the owner, who can restore it from the dashboard. Devices already signed in keep working in the meantime and save online afterwards.
 
