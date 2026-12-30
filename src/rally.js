@@ -43,6 +43,7 @@ function man(g,px,py,u,p){const L=p.L,k=1.180,el=(x,y,a,b,c)=>{g.fillStyle=c;g.b
   const A=.55-sw*1.500,ex=.1+Math.cos(A)*1.250,ey=1.100+Math.sin(A)*1.250; // paddle arm, on the right-hand side
   g.beginPath();g.moveTo(0,1.050);g.lineTo(ex,ey);g.stroke();g.save();g.translate(ex,ey);g.rotate(A);g.fillStyle='#14213a';g.fillRect(0,-.12,.5,.24);g.fillStyle=L.pd;g.strokeStyle='#14213a';g.lineWidth=.1;g.beginPath();g.roundRect(.4,-.48,1.150,.96,.3);g.fill();g.stroke();g.restore();
   g.fillStyle=L.sh;g.beginPath();g.roundRect(-.68,-1.450,1.300,2.900,.65);g.fill();g.strokeStyle='#0002';g.lineWidth=.08;g.stroke();
+  g.globalAlpha=1-clamp(p.up*2-1,0,1); // the head from above fades as the face tips back, or its hair shows under the chin like a beard
   if(L.hr=='long')el(-.75,0,.75,.72,L.hc);if(L.hr=='pony')el(-1.150-.12*Math.abs(st),st*.25,.65,.28,L.hc);if(L.hr=='bun')el(-.85,0,.38,.38,L.hc);
   el(.2,0,.78,.7,L.sk);el(-.08,0,L.hr=='curl'||L.hr=='bob'?.92:.84,L.hr=='curl'||L.hr=='bob'?.92:.82,L.hc);
   if(L.x=='cap'){el(.55,0,.62,.66,L.band);el(-.02,0,.84,.8,L.band);el(-.02,0,.14,.14,'#0003')}if(L.x=='band'){g.strokeStyle=L.band;g.lineWidth=.24;g.beginPath();g.ellipse(0,0,.8,.76,0,0,7);g.stroke()}
@@ -57,7 +58,7 @@ function draw(cv,s){const w=cv.clientWidth,H=cv.clientHeight;if(!w)return;const 
  for(const p of s.P){const tw=g.measureText(p.n).width+8*r,x=clamp(X(p.x),tw/2,cv.width-tw/2),y=clamp(Y(p.y)+(p.y<-1.800?2.550:2.700+p.up*.35)*u,0,cv.height-fs*.65);g.fillStyle='#14213ad0';g.beginPath();g.roundRect(x-tw/2,y-fs*.62,tw,fs*1.240,fs*.3);g.fill();g.fillStyle='#fff';g.fillText(p.n,x,y+fs*.05)}}
 /* the head tipped back: eyes on whoever is watching the screen */
 function face(g,x,y,z,p){const L=p.L,E=(a,b,c,d,f)=>{g.fillStyle=f;g.beginPath();g.ellipse(a,b,c,d,0,0,7);g.fill()};g.save();g.translate(x,y);g.scale(z,z);g.globalAlpha=Math.min(1,p.up*1.300);g.rotate(Math.sin(p.tm*.9)*.09);g.lineCap='round';
- if(L.hr=='pony')E(.95,-.35,.42,.75,L.hc);if(L.hr=='bun')E(0,-1.250,.45,.42,L.hc);if(L.hr=='long'||L.hr=='bob'){g.fillStyle=L.hc;g.beginPath();g.roundRect(-1.120,-1.050,2.240,L.hr=='long'?2.450:2,.8);g.fill()}
+ if(L.hr=='pony')E(.95,-.35,.42,.75,L.hc);if(L.hr=='bun')E(0,-1.250,.45,.42,L.hc);if(L.hr=='long'||L.hr=='bob'){g.fillStyle=L.hc;for(const q of[-1.120,.5]){g.beginPath();g.roundRect(q,-.8,.62,L.hr=='long'?2.200:1.750,.3);g.fill()}} // two sides, nothing under the chin
  E(-.98,.08,.2,.24,L.sk);E(.98,.08,.2,.24,L.sk);E(0,0,1,1.060,L.hc);E(0,.1,.95,.98,L.sk);
  if(L.beard){g.fillStyle=L.hc;g.beginPath();g.moveTo(-.94,.15);g.quadraticCurveTo(-.85,1.120,0,1.120);g.quadraticCurveTo(.85,1.120,.94,.15);g.quadraticCurveTo(.6,.5,0,.46);g.quadraticCurveTo(-.6,.5,-.94,.15);g.fill()}
  g.fillStyle=L.hc;if(L.hr=='curl')for(const[q,w]of[[-.8,-.5],[-.42,-.88],[0,-1],[.42,-.88],[.8,-.5]])E(q,w,.38,.36,L.hc);else{g.beginPath();g.moveTo(-1,-.05);g.quadraticCurveTo(-1,-1.080,0,-1.080);g.quadraticCurveTo(1,-1.080,1,-.05);g.quadraticCurveTo(.75,-.5,L.hr=='part'?.2:0,-.5);g.quadraticCurveTo(-.75,-.5,-1,-.05);g.fill()}
@@ -76,7 +77,7 @@ const intro=l=>{const t=Date.now()-l.at;return!l.el&&!calm.matches&&t>=0&&t<2300
 function paint(dt){const done=new Set();document.querySelectorAll('canvas[data-sim]').forEach(e=>{const s=simOf(e.dataset.sim);if(!s)return;if(dt&&!done.has(s)){done.add(s);seated(s)?wait(s,dt):tick(s,dt)}draw(e,s)});
  document.querySelectorAll('canvas[data-live]').forEach(e=>one(e,dt));
  document.querySelectorAll('[data-clock]').forEach(e=>{const[i,id]=e.dataset.clock.split(':'),l=liveOf(+i,id);if(!l)return;const t=clock(l);if(e.textContent!=t)e.textContent=t})}
-function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;paint(dt);raf=document.querySelector('canvas[data-sim],canvas[data-live]')?requestAnimationFrame(loop):0}
+function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;paint(dt);raf=document.querySelector('canvas[data-sim],canvas[data-live],[data-clock]')?requestAnimationFrame(loop):0}
 function wake(){const use=new Set([...(S?.live||[]).map(simKey),...[...document.querySelectorAll('canvas[data-sim]')].map(e=>e.dataset.sim)]);for(const k of sims.keys())if(!use.has(k))sims.delete(k);figs();paint(0);if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
 /* small figurines in lists and forms */
 const NONE={sk:'#c9d1de',hc:'#a9b3c4',sh:'#b8c1d0',pd:'#c9d1de',hr:'crew',x:''};

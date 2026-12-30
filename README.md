@@ -18,6 +18,8 @@ For open play, choose **Open play** in **New session**, then add players. There 
 
 Courts have start, pause, stop and a match clock. A score takes two taps. Teams can substitute a player, swap places, forfeit or withdraw, and every change can be undone.
 
+On the organizer's phone every court is a short strip, so three fit on one screen. Yellow buttons are the ones waiting for you. The number of courts, **Share** and the TV display are under **⋯**.
+
 ## Keeping score point by point
 
 On the scorer link, starting a match opens a screen with only the numbers. **Keep score** under the court opens it again. Tap the team that serves first, then:
