@@ -579,7 +579,7 @@ function trim(){if(!LINK)return;for(const b of document.querySelectorAll('[data-
 const asOf=()=>{const t=get(MKEY,{}).at;return t?new Date(t).toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'}):''};
 const unsaved=()=>{const s=DB.list[0],b=get(MKEY,{}).base;return scorer()&&!!s&&!!b&&!same(firm(s),firm(JSON.parse(b)))};
 function strip(){const e=$('lk');if(!LINK||!e)return;const bad=net&&net!='ok';e.hidden=!S;e.className=bad?'off':'';
- e.textContent=bad?(net=='offline'?'No connection. ':'Can’t reach the live scores. ')+(unsaved()?'Your scores are kept on this phone and sent when it is back. Don’t close this page.':`Scores as of ${asOf()}.`):scorer()?unsaved()?'Scorer. Saving…':'Scorer. All scores are saved.':`Live scores. Last checked at ${asOf()}.`}
+ e.textContent=bad?(net=='offline'?'No connection. ':'Can’t reach the live scores. ')+(unsaved()?'Your scores are '+(saveBad?'sent when it is back. Don’t close this page.':'kept on this phone and sent when it is back. If you close this page, open the link again later to send them.'):`Scores as of ${asOf()}.`):scorer()?unsaved()?'Scorer. Saving…':'Scorer. All scores are saved.'+(offReady?' This link also opens without internet on this phone.':''):`Live scores. Last checked at ${asOf()}.`}
 const linkHome=()=>`<div class="wrap"><section class="sec none"><h2>${linkOff?'This link is turned off':net&&net!='ok'?'Can’t reach the scores':'Opening the scores…'}</h2><p class="mut">${linkOff?'Ask the organizer for a new one.':net&&net!='ok'?'Check your internet. This page keeps trying.':''}</p></section></div>`;
 
 const ask=async(fn,body)=>{const r=await call('/rest/v1/rpc/'+fn,{method:'POST',body:J({k:LINK[2],...body})});if(!r.ok)throw err(r.status==429?'down':'refused');return r.j};
@@ -774,6 +774,13 @@ Object.assign(A,{
 });
 function posterDlg(hd){if(dlg.k!='poster')return'';const{url,file,name,alt,e}=dlg,can=file&&navigator.canShare?.({files:[file]});
  return hd('Winner poster',dlg.cat)+(e?`<p class="err" role="alert">${esc(e)}</p>`:'')+(url?`<img class="po" src="${url}" width="1080" height="1350" alt="${esc(alt)}">${can?'<button class="go full" data-a="pshare">Share picture</button>':''}<a class="btn full${can?'':' go'}" href="${url}" download="${esc(name)}">Save picture</a>`:e?'<button class="full" data-a="poster">Try again</button>':'<p class="mut">Making the picture…</p>')}
+/* ---- opening the page without internet: sw.js keeps a copy of it on this device ---- */
+let offReady=false;
+if(cloudOn&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
+ navigator.serviceWorker.register('sw.js').catch(()=>{}); // some browsers inside other apps don't allow it
+ navigator.serviceWorker.ready.then(()=>{offReady=true;gated()||foot()});
+ // ask the browser not to clear this site's storage by itself
+ if(who||LINK?.[1]=='score')navigator.storage?.persist?.().catch(()=>{})}
 /* ---- views ---- */
 const ICON={play:'<path d="M2 6h20v12H2zM12 4v16M8 6v12M16 6v12"/>',bracket:'<path d="M3 5h6v6h6M3 17h6v-6M15 11h6"/>',groups:'<path d="M4 6h16M4 12h16M4 18h16"/>',teams:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6"/>',me:'<circle cx="12" cy="8" r="4.500"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/>'};
 const bk=m=>m.stage=='final'?'fin':m.stage=='group'||m.stage=='open'?'gr':m.stage[0],bd=m=>`<span class="bd ${bk(m)}">${m.label}</span>`;
@@ -898,7 +905,7 @@ let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth!=rw){rw=innerWidt
 const lbl=d=>isOpen(d)?CAT[d.cat]:CAT[d.cat]+' '+SKL[d.skill];
 const remember=()=>{try{sessionStorage.setItem(KEY+'-view',JSON.stringify({home:V.home,sid:V.sid,div:V.div,tab:V.tab,pt:V.pt}))}catch(e){}};
 const status=d=>{const c=calc(d),n=d.ms.filter(m=>d.res[m.id]).length;return isOpen(d)?`${d.roster.length} ${d.roster.length==1?'player':'players'}, ${games(Object.keys(d.res).length)} finished`:c.champ?'Champion: '+nm(d,c.champ):d.phase=='reg'?`Registration, ${d.teams.length} so far`:d.phase=='groups'?`Round robin, ${d.gm.filter(m=>c[m.id].st=='done').length} of ${d.gm.length} played`:n?`Double elimination, ${n} played`:'Double elimination, ready to start'};
-const foot=()=>{strip();if(LINK){$('foot').innerHTML='';$('fb')?.remove();return}$('foot').innerHTML=saveBad?'<b class="neg">This browser isn’t letting the app save. Make a backup before you close the page.</b>':(cloudOn?netText():`Saved in this browser${savedAt?' at '+new Date(savedAt).toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'}):''}.`)+' Make a backup after each event.';$('fb').hidden=V.home};
+const foot=()=>{strip();if(LINK){$('foot').innerHTML='';$('fb')?.remove();return}$('foot').innerHTML=saveBad?'<b class="neg">This browser isn’t letting the app save. Make a backup before you close the page.</b>':(cloudOn?netText():`Saved in this browser${savedAt?' at '+new Date(savedAt).toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'}):''}.`)+(offReady?' This device can also open the app without internet.':'')+' Make a backup after each event.';$('fb').hidden=V.home};
 const sorted=()=>[...DB.list].reverse().sort((a,b)=>b.date.localeCompare(a.date)); // newest first
 function homeView(){const L=sorted(),f=L[0];
  return`<div class="band hero"><div class="wrap"><div><h2>Ready for the next match?</h2><p>Run a tournament from groups to bracket, or an open play that keeps everyone rotating.</p><div class="row"><button class="pri" data-a="new">New session</button>${f?`<button data-a="open" data-v="${f.id}">Open ${esc(f.name)}</button>`:''}</div></div><div class="ct play"><div class="s"></div><div class="k"></div><div class="k"></div><div class="s"></div><i class="bn"></i><i class="bn r"></i><canvas data-sim="home" aria-hidden="true"></canvas></div></div></div>
@@ -952,7 +959,9 @@ document.addEventListener('change',e=>{const q=e.target.dataset.a2;if(e.target.i
 addEventListener('storage',e=>{if(e.key==KEY&&e.newValue&&!gated())take(e.newValue)});
 load();
 try{const o=JSON.parse(sessionStorage.getItem(KEY+'-view'));if(o&&!o.home&&DB.list.some(s=>s.id==o.sid)){V={...V,...o,tv:false};S=ses().S;V.div=Math.min(V.div,S.D.length-1)}}catch(e){}
-render();soon(0);addEventListener('hashchange',()=>{if(LINK||/^#(watch|score)=/.test(location.hash))location.reload()});
+/* a share link opened again shows what this phone kept, also without internet */
+if(LINK&&V.home&&DB.list[0])A.open(DB.list[0].id);else render();
+soon(0);addEventListener('hashchange',()=>{if(LINK||/^#(watch|score)=/.test(location.hash))location.reload()});
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({dlg:dlg&&dlg.k!='ask'?dlg:null}));hot?.ready?.(x=>{if(x?.dlg)try{dlg=x.dlg;openDlg()}catch(e){close()}});
 window.__t={calc,sims,seated,A,doubleElim,okSession,fromOld,get S(){return S},get DB(){return DB},get V(){return V},get dlg(){return dlg}};
 }
