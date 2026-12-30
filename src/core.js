@@ -66,7 +66,7 @@ function fromOld(o,name,date){if(!o||!Array.isArray(o.divs)||!o.divs.length)thro
   if(b){b.matches.forEach(m=>{const x={id:m.id,label:m.label,stage:m.stage,round:m.round,num:m.num};for(const f of['next','slot','loserNext','loserSlot'])if(m[f])x[f]=m[f];d.ms.push(x);if(m.stage=='winners'&&m.round==1)d.seeds[m.id]={a:m.a,b:m.b};m.nid=m.id;put(m)});d.phase='bracket'}
   return d})}}}
 
-/* ---- sessions, saved in this browser ---- */
+/* ---- sessions, saved in this browser (and online, see cloud.js) ---- */
 const KEY='pickleball-sessions-v1';let DB=null,saveBad=false,savedAt=0,lastJson='';
 const okId=s=>typeof s=='string'&&/^[\w-]{1,40}$/.test(s),okN=n=>Number.isInteger(n)&&n>=0&&n<1000;
 function okSession(s){try{return okId(s.id)&&typeof s.name=='string'&&/^\d{4}-\d\d-\d\d$/.test(s.date)&&okN(s.S.courts)&&s.S.courts>0&&s.S.courts<9&&s.S.D.length>0&&s.S.live.every(l=>okId(l.id)&&s.S.D[l.div]&&['play','pause','stop'].includes(l.st))&&s.S.D.every(d=>{const T=new Set(d.teams.map(t=>t.id)),M=[...d.gm,...d.ms];const has=x=>x==null||T.has(x);
@@ -75,7 +75,7 @@ function load(){let j=null;try{j=localStorage.getItem(KEY)}catch(e){saveBad=true
  if(j)try{const o=JSON.parse(j);if(o.v==1&&Array.isArray(o.list)){DB=o;lastJson=j;savedAt=Date.now()}}catch(e){}
  if(!DB){if(j)try{localStorage.setItem(KEY+'-unreadable',j)}catch(e){}DB={v:1,list:[]};if(OLD){const s=fromOld(OLD,'San Isidro Tournament','2026-12-29');s.lock=true;DB.list.push(s)}save()}
  DB.list.forEach(s=>s.S.live.forEach(l=>{if(l.st=='play'&&Date.now()-l.at>108e5)l.st='pause'}))}
-function save(){if(!DB)return;const s=ses();if(s&&S)s.S=S;const j=JSON.stringify(DB);if(j==lastJson)return;try{localStorage.setItem(KEY,j);lastJson=j;savedAt=Date.now();saveBad=false}catch(e){saveBad=true}}
+function save(){if(!DB)return;const s=ses();if(s&&S)s.S=S;const j=JSON.stringify(DB);if(j==lastJson)return;try{localStorage.setItem(KEY,j);lastJson=j;savedAt=Date.now();saveBad=false}catch(e){saveBad=true}changed()}
 const ses=()=>DB.list.find(s=>s.id==V.sid);
 let S=null,V={home:true,sid:null,div:0,tab:'play',rd:'w',adv:0,tv:false},past=[],T=0,dlg=null;
 
