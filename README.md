@@ -1,6 +1,6 @@
 # Pickleball Tournaments
 
-A tournament manager in one file. Open `index.html` in a browser and sign in. Signing in needs internet. After that it works without, and saves online when the connection is back.
+A tournament manager in one file. Open `index.html` in a browser and sign in. Signing in needs internet. After that it works without, and saves online when the connection is back. On the published site it also opens and reloads without internet, see [Without internet](#without-internet).
 
 For a tournament:
 
@@ -42,6 +42,17 @@ Use **Back up** after each event, and **Open a backup** to bring a session back.
 
 Backups contain players' names. The `private/` folder is ignored by Git, so keep them there.
 
+## Without internet
+
+Before an event at a place with no signal, do this once on each device while it has internet:
+
+1. Organizer: open the site, sign in and open the session. Wait until the bottom of the page says **This device can also open the app without internet**.
+2. Scorer: open the scorer link. Wait until the top says **This link also opens without internet on this phone**.
+
+Use the same browser at the event, such as Safari or Chrome. A private window or a browser inside another app, such as Messenger, may not keep the page. Do it again shortly before each event, because browsers can clear sites that have not been used for a while.
+
+Devices can't reach each other without internet. Scores entered on a scorer's phone reach the organizer only when both have been online again. With no signal at all, run everything on one device.
+
 ## Sharing live scores
 
 Open a session and choose **Share**. There are two links, each with a QR code. Neither needs an account:
@@ -50,7 +61,7 @@ Open a session and choose **Share**. There are two links, each with a QR code. N
   In the **Me** tab, players pick their name and see their court, their next opponent and their results.
 - **For a scorer**: also starts and stops matches, keeps score point by point and enters scores. It can't change teams or the draw. Send it only to your scorer.
 
-Without internet, both keep the last scores on the phone. Scores entered on the scorer link are sent when the connection is back. If two people score the same match, the score saved online first is kept. Links work until you turn them off in **Share**.
+Without internet, both keep the last scores on the phone. Scores entered on the scorer link are sent when the connection is back. If the page was closed before that, open the link again on the same phone to send them. If two people score the same match, the score saved online first is kept. Links work until you turn them off in **Share**.
 
 ## Accounts
 
@@ -84,6 +95,7 @@ Edit the files in `src/`, then run `python build.py`.
 | `src/tv.js` | TV display |
 | `src/me.js` | The Me tab on the players' link |
 | `src/poster.js` | The winner poster, a picture of the champion to post online |
+| `src/offline.js`, `sw.js` | Opening the page without internet. `sw.js` must stay next to `index.html` |
 | `src/views.js` | Screens, forms and the homepage |
 
 The Archivo font is used under the SIL Open Font License (`src/archivo-LICENSE.txt`).

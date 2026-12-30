@@ -12,7 +12,7 @@ function trim(){if(!LINK)return;for(const b of document.querySelectorAll('[data-
 const asOf=()=>{const t=get(MKEY,{}).at;return t?new Date(t).toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'}):''};
 const unsaved=()=>{const s=DB.list[0],b=get(MKEY,{}).base;return scorer()&&!!s&&!!b&&!same(firm(s),firm(JSON.parse(b)))};
 function strip(){const e=$('lk');if(!LINK||!e)return;const bad=net&&net!='ok';e.hidden=!S;e.className=bad?'off':'';
- e.textContent=bad?(net=='offline'?'No connection. ':'Can’t reach the live scores. ')+(unsaved()?'Your scores are kept on this phone and sent when it is back. Don’t close this page.':`Scores as of ${asOf()}.`):scorer()?unsaved()?'Scorer. Saving…':'Scorer. All scores are saved.':`Live scores. Last checked at ${asOf()}.`}
+ e.textContent=bad?(net=='offline'?'No connection. ':'Can’t reach the live scores. ')+(unsaved()?'Your scores are '+(saveBad?'sent when it is back. Don’t close this page.':'kept on this phone and sent when it is back. If you close this page, open the link again later to send them.'):`Scores as of ${asOf()}.`):scorer()?unsaved()?'Scorer. Saving…':'Scorer. All scores are saved.'+(offReady?' This link also opens without internet on this phone.':''):`Live scores. Last checked at ${asOf()}.`}
 const linkHome=()=>`<div class="wrap"><section class="sec none"><h2>${linkOff?'This link is turned off':net&&net!='ok'?'Can’t reach the scores':'Opening the scores…'}</h2><p class="mut">${linkOff?'Ask the organizer for a new one.':net&&net!='ok'?'Check your internet. This page keeps trying.':''}</p></section></div>`;
 
 const ask=async(fn,body)=>{const r=await call('/rest/v1/rpc/'+fn,{method:'POST',body:J({k:LINK[2],...body})});if(!r.ok)throw err(r.status==429?'down':'refused');return r.j};
