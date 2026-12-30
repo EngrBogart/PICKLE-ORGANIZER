@@ -19,6 +19,10 @@ Backups contain players' names. The `private/` folder is ignored by Git, so keep
 
 Edit the files in `src/`, then run `python build.py`.
 
+Check the rules still work with one command. It needs [Node.js](https://nodejs.org) 22 or newer and nothing else to install:
+
+    node --test
+
 | File | Contents |
 | --- | --- |
 | `src/page.html` | Page layout and styles |
@@ -26,5 +30,6 @@ Edit the files in `src/`, then run `python build.py`.
 | `src/looks.js` | How each figurine looks |
 | `src/rally.js` | Bird's-eye animation, confetti |
 | `src/views.js` | Screens, forms and the homepage |
+| `tests/` | Tests for groups, bracket, scoring, undo and backups |
 
 The Archivo font is used under the SIL Open Font License (`src/archivo-LICENSE.txt`).
