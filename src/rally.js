@@ -70,6 +70,9 @@ const played=l=>(l.el||0)+(l.st=='play'?Math.max(0,Date.now()-l.at):0),clock=l=>
 /* one animation per match: live ones by "division:match", the next ones waiting on the bench by "n:division:match" */
 function simOf(key){if(key=='home'){let h=sims.get(key);if(!h){const L=sorted().flatMap(s=>s.S.D).filter(d=>d.teams.length>1),d=L.find(d=>!single(d))||L[0];if(!d)return null;h=newSim(d,{a:d.teams[0].id,b:d.teams[1].id});enter(h);sims.set(key,h)}return h}if(!S)return null;const q=key.split(':'),n=q[0]=='n'&&q.shift(),d=S.D[q[0]],o=calc(d)[q[1]],l=n?null:liveOf(+q[0],q[1]);if(!o?.a||!o?.b)return null;const sig=JSON.stringify([o.a,o.b].map(i=>{const t=tm(d,i);return[t.players,t.av]}));let s=sims.get(key);if(!s||s.sig!=sig){s=newSim(d,o);s.sig=sig;if(l?.st=='play')enter(s);sims.set(key,s)}return s}
 let raf=0,last=0;const calm=matchMedia('(prefers-reduced-motion:reduce)');
+/* the "VS" cover in a match's first seconds. Only its animation takes it away again, so leave it out when that can't run on time:
+   animations are off on this device, or the match was started on a device whose clock is ahead of this one */
+const intro=l=>{const t=Date.now()-l.at;return!l.el&&!calm.matches&&t>=0&&t<2300};
 function paint(dt){const done=new Set();document.querySelectorAll('canvas[data-sim]').forEach(e=>{const s=simOf(e.dataset.sim);if(!s)return;if(dt&&!done.has(s)){done.add(s);seated(s)?wait(s,dt):tick(s,dt)}draw(e,s)});
  document.querySelectorAll('canvas[data-live]').forEach(e=>one(e,dt));
  document.querySelectorAll('[data-clock]').forEach(e=>{const[i,id]=e.dataset.clock.split(':'),l=liveOf(+i,id);if(!l)return;const t=clock(l);if(e.textContent!=t)e.textContent=t})}
