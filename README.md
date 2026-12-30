@@ -83,6 +83,7 @@ Edit the files in `src/`, then run `python build.py`.
 | `src/points.js` | Keeping score point by point |
 | `src/tv.js` | TV display |
 | `src/me.js` | The Me tab on the players' link |
+| `src/poster.js` | The winner poster, a picture of the champion to post online |
 | `src/views.js` | Screens, forms and the homepage |
 
 The Archivo font is used under the SIL Open Font License (`src/archivo-LICENSE.txt`).
