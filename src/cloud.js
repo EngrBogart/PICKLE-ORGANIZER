@@ -113,7 +113,7 @@ async function signIn(email,pw){lg={email,e:'',busy:true};render();
   keep(r.j);net='';lg={email,e:'',busy:false};dirty=true;adopt();render();scrollTo(0,0);await sync()}
  catch(e){who=null;try{put(AKEY,null)}catch(_){}lg={email,e:e.kind=='login'?e.message:e.kind=='full'?'This browser isn’t letting the app save, so you can’t sign in here.':'Can’t reach the login service. Check your internet and try again.',busy:false};render()}}
 /* signing out also clears this browser, so the next person on the device can't see the tournaments */
-function wipe(){clearTimeout(timer);who=null;net='';lg={email:'',e:'',busy:false};DB={v:1,list:[]};lastJson=J(DB);S=null;past=[];V={...V,home:true,sid:null,tv:false};sims.clear();try{sessionStorage.removeItem(KEY+'-view')}catch(e){}close();$('toast').hidden=true;render()}
+function wipe(){ptWipe();clearTimeout(timer);who=null;net='';lg={email:'',e:'',busy:false};DB={v:1,list:[]};lastJson=J(DB);S=null;past=[];V={...V,home:true,sid:null,tv:false};sims.clear();try{sessionStorage.removeItem(KEY+'-view')}catch(e){}close();$('toast').hidden=true;render()}
 const unsent=()=>{const m=get(MKEY,{});return DB.list.filter(s=>m[s.id]?.base!=J(s))};
 Object.assign(A,{
  acct(){dlg={k:'acct',pw:'',e:'',ok:''};openDlg()},

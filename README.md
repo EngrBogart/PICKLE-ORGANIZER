@@ -18,6 +18,16 @@ For open play, choose **Open play** in **New session**, then add players. There 
 
 Courts have start, pause, stop and a match clock. A score takes two taps. Teams can substitute a player, swap places, forfeit or withdraw, and every change can be undone.
 
+## Keeping score point by point
+
+On the scorer link, starting a match opens a screen with only the numbers. **Keep score** under the court opens it again. Tap the team that serves first, then:
+
+- Tap the serving team when it wins a point.
+- Tap **Second serve** when the first server loses the rally, and **Side out** when the serve goes to the other team. In doubles, the team that starts the game begins on its second serve. Singles has only **Side out**.
+- **Undo** takes back any tap. When a team has won, tap **Send** to give the organizer the final score.
+
+The running score stays on that phone, also after a reload. The organizer and the players see only the final score, after it is sent.
+
 ## Saving
 
 Sessions are saved in the browser you use and online, so organizers see the same sessions on every device they sign in on. If two organizers change the same session at once, the changes are combined. If they can't be, both versions are kept. Signing out (**Account** on the home page) clears the sessions from that browser.
@@ -31,7 +41,7 @@ Backups contain players' names. The `private/` folder is ignored by Git, so keep
 Open a session and choose **Share**. There are two links, each with a QR code. Neither needs an account:
 
 - **For players**: courts, scores, standings and the bracket, updated about every 10 seconds. It can only be watched. Anyone with the link can see the players' names.
-- **For a scorer**: also starts and stops matches and enters scores. It can't change teams or the draw. Send it only to your scorer.
+- **For a scorer**: also starts and stops matches, keeps score point by point and enters scores. It can't change teams or the draw. Send it only to your scorer.
 
 Without internet, both keep the last scores on the phone. Scores entered on the scorer link are sent when the connection is back. If two people score the same match, the score saved online first is kept. Links work until you turn them off in **Share**.
 
@@ -63,6 +73,7 @@ Edit the files in `src/`, then run `python build.py`.
 | `src/open.js` | Open play: the rotation and its screens |
 | `src/cloud.js` | Login, saving online, combining changes from two devices |
 | `src/link.js` | Share links for players and scorers, QR code |
+| `src/points.js` | Keeping score point by point |
 | `src/views.js` | Screens, forms and the homepage |
 
 The Archivo font is used under the SIL Open Font License (`src/archivo-LICENSE.txt`).
