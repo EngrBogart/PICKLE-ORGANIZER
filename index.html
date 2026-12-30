@@ -147,7 +147,7 @@ function calc(d){const by={},feed={},out={};
   if(skip)o.st='skip';else if(a!==undefined&&b!==undefined)judge(o,a,b,r);
   return out[id]=o};
  d.ms.forEach(m=>get(m.id));const g1=out.gf1,g2=out.gf2;out.champ=g2.st=='done'?g2.w:g1.st=='done'&&g2.st=='skip'?g1.w:null;return out}
-const D=()=>S.D[V.div],tm=(d,id)=>d.teams.find(t=>t.id==id),nm=(d,id)=>tm(d,id)?.name??'',liveOf=(i,id)=>S.live.find(l=>l.div==i&&l.id==id);
+const D=()=>S.D[V.div],tm=(d,id)=>d.teams.find(t=>t.id==id),nm=(d,id)=>tm(d,id)?.name??'',liveOf=(i,id)=>S?.live.find(l=>l.div==i&&l.id==id);
 const src=(d,m,s)=>{for(const x of d.ms){if(x.next==m.id&&x.slot==s)return'Winner of '+x.label;if(x.loserNext==m.id&&x.loserSlot==s)return'Loser of '+x.label}return m.id=='gf2'?'Only if needed':'To be decided'};
 const sideName=(d,o,s)=>o[s]?nm(d,o[s]):o[s]===null?'Bye':src(d,o.m,s);
 const scoreTxt=o=>o.how=='score'?`${Math.max(o.r.sa,o.r.sb)}–${Math.min(o.r.sa,o.r.sb)}`:o.how=='empty'||o.how=='bye'?'':o.how;
