@@ -26,6 +26,15 @@ Use **Back up** after each event, and **Open a backup** to bring a session back.
 
 Backups contain players' names. The `private/` folder is ignored by Git, so keep them there.
 
+## Sharing live scores
+
+Open a session and choose **Share**. There are two links, each with a QR code. Neither needs an account:
+
+- **For players**: courts, scores, standings and the bracket, updated about every 10 seconds. It can only be watched. Anyone with the link can see the players' names.
+- **For a scorer**: also starts and stops matches and enters scores. It can't change teams or the draw. Send it only to your scorer.
+
+Without internet, both keep the last scores on the phone. Scores entered on the scorer link are sent when the connection is back. If two people score the same match, the score saved online first is kept. Links work until you turn them off in **Share**.
+
 ## Accounts
 
 Accounts and sessions are stored in the Supabase project `pickle-organizer`. There is no sign-up page. To add an organizer:
@@ -53,6 +62,7 @@ Edit the files in `src/`, then run `python build.py`.
 | `src/rally.js` | Bird's-eye animation, confetti |
 | `src/open.js` | Open play: the rotation and its screens |
 | `src/cloud.js` | Login, saving online, combining changes from two devices |
+| `src/link.js` | Share links for players and scorers, QR code |
 | `src/views.js` | Screens, forms and the homepage |
 
 The Archivo font is used under the SIL Open Font License (`src/archivo-LICENSE.txt`).

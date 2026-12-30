@@ -10,7 +10,7 @@ const put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,
 const err=(kind,msg)=>Object.assign(Error(msg||kind),{kind});
 let who=get(AKEY,null),lg={email:who?.email||'',e:'',busy:false};
 const AGAIN='Please sign in again. Nothing saved on this device was lost.';
-const gated=()=>cloudOn&&!who;
+const gated=()=>cloudOn&&!who&&!LINK;
 
 /* ---- talking to the server ---- */
 async function call(path,{method='GET',body,token,head}={}){let r;
@@ -60,10 +60,11 @@ const okRemote=s=>isObj(s)&&okSession(s)&&s.S.live.every(l=>okN(l.court)&&l.cour
    For each session we remember the online version we last had and its text (`base`). A session that no longer
    matches its `base` has changes to send. The server only takes them if nobody saved a newer version since. */
 let net='',dirty=true,onlineAt=0,syncing=null,timer=0,again=false;const unreadable=new Map();
-const soon=(ms=1000)=>{if(!who||!cloudOn)return;clearTimeout(timer);timer=setTimeout(sync,ms)};
+const signed=()=>cloudOn&&(LINK?!linkOff:!!who); // may talk to the server
+const soon=(ms=1000)=>{if(!signed())return;clearTimeout(timer);timer=setTimeout(sync,ms)};
 const changed=()=>{dirty=true;soon()}; // called by save()
-function sync(){if(!who||!cloudOn)return Promise.resolve();if(syncing)return again=true,syncing;clearTimeout(timer);again=false;
- return syncing=lock('-sync',round).then(()=>{net='ok';onlineAt=Date.now()},e=>{if(!e.kind)console.error(e);net=e.kind||'refused'}).finally(()=>{syncing=null;if(who)foot();if(again)soon(1500);else if(dirty||!document.hidden)soon(5000)}) // look for other devices' changes while the page is showing
+function sync(){if(!signed())return Promise.resolve();if(syncing)return again=true,syncing;clearTimeout(timer);again=false;
+ return syncing=lock('-sync',LINK?linkRound:round).then(()=>{net='ok';onlineAt=Date.now()},e=>{if(!e.kind)console.error(e);net=e.kind||'refused'}).finally(()=>{syncing=null;if(signed())V.home&&LINK?render():foot();if(again)soon(1500);else if(dirty||!document.hidden)soon(LINK&&!scorer()?10000:5000)}) // look for other devices' changes while the page is showing
 }
 async function round(){adopt();const meta=get(MKEY,{}),has=id=>DB.list.some(s=>s.id==id),gone=()=>get(XKEY,[]);
  for(const id in meta)if(!has(id)&&!gone().includes(id))delete meta[id]; // lost here without being deleted: fetch it again
@@ -71,7 +72,7 @@ async function round(){adopt();const meta=get(MKEY,{}),has=id=>DB.list.some(s=>s
  if(!rows.length&&!await organizer()){expire('This account is not on the organizer list.');throw err('out')}
  const wait=new Set(rows.filter(r=>meta[r.id]?.v!==r.version&&!(r.deleted&&!meta[r.id]&&!has(r.id))).map(r=>r.id)),ask=[...wait].filter(id=>unreadable.get(id)!==rows.find(r=>r.id==id).version);
  for(let i=0;i<ask.length;i+=10){const full=good(await rest(`tournaments?select=id,version,deleted,data&id=in.(${ask.slice(i,i+10).join()})`));
-  if(dlg&&dlg.k!='acct'){again=true;break} // don't change things under an open form
+  if(dlg&&!['acct','share'].includes(dlg.k)){again=true;break} // don't change things under an open form
   pull(full,meta).forEach(id=>wait.delete(id))}
  let left=wait.size;adopt();
  for(const s of[...DB.list]){const j=J(s),m=meta[s.id];if(m?.base==j||wait.has(s.id))continue;
