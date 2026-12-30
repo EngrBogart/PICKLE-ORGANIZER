@@ -19,7 +19,7 @@ face = ("@font-face{font-family:'Archivo Variable';src:url(data:font/woff2;base6
 
 def build(target, data="null"):
     page = read("page.html").replace("/*FONTS*/", face)
-    code = read("core.js").replace("/*DATA*/", data) + read("looks.js") + read("rally.js") + read("open.js") + read("cloud.js") + read("link.js") + read("points.js") + read("views.js")
+    code = read("core.js").replace("/*DATA*/", data) + read("looks.js") + read("rally.js") + read("open.js") + read("cloud.js") + read("link.js") + read("points.js") + read("tv.js") + read("views.js")
     target.write_text(page + code, encoding="utf-8")
     print("built", target.relative_to(root))
 

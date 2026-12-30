@@ -95,7 +95,7 @@ const winPts=(d,m,l)=>Math.max(target(d,m),l+d.cfg.w);
 const A={
  tab(v){V.tab=v;render();scrollTo(0,0)},div(v){V.div=+v;render()},rd(v){V.rd=v;render()},
  more(){dlg={k:'more'};openDlg()},
- tv(){close();V.tv=true;render();$('tv').querySelector('button').focus()},tvx(){V.tv=false;render()},
+ tv(){close();V.tv=true;render();tvKey();$('tv').querySelector('button').focus()},tvx(){V.tv=false;render()},
  courts(v){const n=S.courts+ +v;if(n<1||n>8)return;if(S.live.some(l=>l.court>n))return toast(`Finish the match on Court ${S.courts} first`,false);step(()=>S.courts=n);if(dlg?.k=='more')openDlg()},
  stop(id,di){close();step(()=>S.live=S.live.filter(l=>!(l.div==di&&l.id==id)))},
  score(id,di){if(di!=null)V.div=+di;const o=calc(D())[id];dlg={k:'score',id,w:o.r&&!o.r.ff?o.w:null,l:o.r&&!o.r.ff&&!o.r.ns?Math.min(o.r.sa,o.r.sb):null,had:!!o.r};openDlg()},
