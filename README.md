@@ -20,6 +20,10 @@ Courts have start, pause, stop and a match clock. A score takes two taps. Teams 
 
 On the organizer's phone every court is a short strip, so three fit on one screen. Yellow buttons are the ones waiting for you. The number of courts, **Share** and the TV display are under **⋯**.
 
+## TV display
+
+**TV display** shows every court, the next three matches with what they are waiting for, and the standings of one group at a time (the latest results once the bracket starts). If sharing is on, it also shows a QR code for the players' link. It fits a TV or laptop screen without scrolling.
+
 ## Keeping score point by point
 
 On the scorer link, starting a match opens a screen with only the numbers. **Keep score** under the court opens it again. Tap the team that serves first, then:
@@ -76,6 +80,7 @@ Edit the files in `src/`, then run `python build.py`.
 | `src/cloud.js` | Login, saving online, combining changes from two devices |
 | `src/link.js` | Share links for players and scorers, QR code |
 | `src/points.js` | Keeping score point by point |
+| `src/tv.js` | TV display |
 | `src/views.js` | Screens, forms and the homepage |
 
 The Archivo font is used under the SIL Open Font License (`src/archivo-LICENSE.txt`).
