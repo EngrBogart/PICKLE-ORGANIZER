@@ -29,7 +29,7 @@ On the organizer's phone every court is a short strip, so three fit on one scree
 On the scorer link, starting a match opens a screen with only the numbers. **Keep score** under the court opens it again. Tap the team that serves first, then:
 
 - Tap the serving team when it wins a point.
-- Tap **Second serve** when the first server loses the rally, and **Side out** when the serve goes to the other team. In doubles, the team that starts the game begins on its second serve. Singles has only **Side out**.
+- Tap the button at the bottom when the serving team loses the rally. In doubles it says **Second serve**, then **Side out**. The team that starts the game begins on its second serve. In singles it always says **Side out**.
 - **Undo** takes back any tap. When a team has won, tap **Send** to give the organizer the final score.
 
 The running score stays on that phone, also after a reload. The organizer and the players see only the final score, after it is sent.
