@@ -1,5 +1,5 @@
 /* ---- views ---- */
-const ICON={play:'<path d="M2 6h20v12H2zM12 4v16M8 6v12M16 6v12"/>',bracket:'<path d="M3 5h6v6h6M3 17h6v-6M15 11h6"/>',groups:'<path d="M4 6h16M4 12h16M4 18h16"/>',teams:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6"/>'};
+const ICON={play:'<path d="M2 6h20v12H2zM12 4v16M8 6v12M16 6v12"/>',bracket:'<path d="M3 5h6v6h6M3 17h6v-6M15 11h6"/>',groups:'<path d="M4 6h16M4 12h16M4 18h16"/>',teams:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6"/>',me:'<circle cx="12" cy="8" r="4.500"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/>'};
 const bk=m=>m.stage=='final'?'fin':m.stage=='group'||m.stage=='open'?'gr':m.stage[0],bd=m=>`<span class="bd ${bk(m)}">${m.label}</span>`;
 const ready=(i,c=calc(S.D[i]))=>ml(S.D[i]).map(m=>c[m.id]).filter(o=>o.st=='ready'&&!liveOf(i,o.id));
 /* nobody can be on two courts at once, even across divisions */
@@ -110,8 +110,8 @@ function openDlg(focus){const e=$('dlg'),d=S&&!V.home?D():null,c=d&&calc(d),hd=(
 function render(){if(S)S.D.forEach((d,i)=>plan(i));if(V.pt&&!(S&&liveOf(V.div,V.pt))){V.pt=null;if(S)toast('This match is no longer on a court.',false)}save();remember();document.body.classList.toggle('home',V.home);document.body.classList.toggle('gate',gated());pad();if(gated()){$('tv').hidden=true;document.body.style.overflow='';$('nm').textContent='Pickleball Tournaments';$('app').innerHTML=loginView();return}if(V.home){$('tv').hidden=true;document.body.style.overflow='';$('nm').textContent='Pickleball Tournaments';$('app').innerHTML=LINK?linkHome():homeView();foot();trim();wake();return}
  const d=D(),c=calc(d);$('nm').textContent=ses().name;$('st').innerHTML=small()?bar(d,c):'';document.body.classList.toggle('org',!LINK);document.body.classList.toggle('one',S.D.length==1);if($('undo'))$('undo').disabled=!past.length;
  $('seg').innerHTML=S.D.map((x,i)=>`<button data-a="div" data-v="${i}" aria-pressed="${i==V.div}">${CAT[x.cat].replace(/^Open (?!Play)/,'')}${S.D.filter(y=>y.cat==x.cat).length>1?' '+SKL[x.skill]:''}</button>`).join('');foot();
- const op=isOpen(d),tabs=op?Object.keys(oview):Object.keys(ICON);if(!tabs.includes(V.tab))V.tab='play';$('nav').innerHTML=tabs.map(k=>`<button data-a="tab" data-v="${k}"${V.tab==k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${op&&k=='teams'?'Players':k[0].toUpperCase()+k.slice(1)}</button>`).join('');
- $('app').innerHTML=(op?oview:vw)[V.tab](d,c);$('tv').hidden=!V.tv;document.body.style.overflow=V.tv||V.pt?'hidden':'';
+ const op=isOpen(d),tabs=op?Object.keys(oview):Object.keys(vw);if(player())tabs.push('me');if(!tabs.includes(V.tab))V.tab='play';$('nav').innerHTML=tabs.map(k=>`<button data-a="tab" data-v="${k}"${V.tab==k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${op&&k=='teams'?'Players':k[0].toUpperCase()+k.slice(1)}</button>`).join('');
+ $('seg').style.display=V.tab=='me'?'none':'';const typing=document.activeElement?.id=='mq';$('app').innerHTML=V.tab=='me'?meView():(op?oview:vw)[V.tab](d,c);if(typing&&$('mq')){$('mq').focus();$('mq').setSelectionRange(99,99)}$('tv').hidden=!V.tv;document.body.style.overflow=V.tv||V.pt?'hidden':'';
  if(V.tv){$('toast').hidden=true;tvView()}
  trim();wake()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&may(b.dataset.a))A[b.dataset.a](b.dataset.v,b.dataset.d,b.dataset.c)});

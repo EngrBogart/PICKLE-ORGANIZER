@@ -47,6 +47,7 @@ Backups contain players' names. The `private/` folder is ignored by Git, so keep
 Open a session and choose **Share**. There are two links, each with a QR code. Neither needs an account:
 
 - **For players**: courts, scores, standings and the bracket, updated about every 10 seconds. It can only be watched. Anyone with the link can see the players' names.
+  In the **Me** tab, players pick their name and see their court, their next opponent and their results.
 - **For a scorer**: also starts and stops matches, keeps score point by point and enters scores. It can't change teams or the draw. Send it only to your scorer.
 
 Without internet, both keep the last scores on the phone. Scores entered on the scorer link are sent when the connection is back. If two people score the same match, the score saved online first is kept. Links work until you turn them off in **Share**.
@@ -81,6 +82,7 @@ Edit the files in `src/`, then run `python build.py`.
 | `src/link.js` | Share links for players and scorers, QR code |
 | `src/points.js` | Keeping score point by point |
 | `src/tv.js` | TV display |
+| `src/me.js` | The Me tab on the players' link |
 | `src/views.js` | Screens, forms and the homepage |
 
 The Archivo font is used under the SIL Open Font License (`src/archivo-LICENSE.txt`).
