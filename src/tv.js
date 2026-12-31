@@ -4,11 +4,14 @@ function upcoming(n){const busy=onCourt(),c0=new Map([...busy].map(([p,c])=>[p,'
  const Q=S.D.map((d,i)=>{const r=ready(i),free=r.filter(o=>!clash(i,o,busy));return[...free,...r.filter(o=>!free.includes(o))].map(o=>({i,o}))}),L=[];
  for(let k=0;L.length<n&&Q.some(q=>q[k]);k++)for(const q of Q)if(q[k]&&L.length<n)L.push(q[k]);
  return L.map(x=>{const p=people(x.i,x.o),by=p.map(a=>c0.get(a)).find(Boolean);p.forEach(a=>{if(!c0.has(a))c0.set(a,x.o.m.label)});return{...x,by}})}
+/* open play: the ranking, six players at a time and the best 18 at most, so it comes round again soon. Phones show everyone */
+function tvRank(d,c,of){const R=ranking(d,c).filter(x=>x.pos).slice(0,18),n=Math.ceil(R.length/6);
+ return n?Array.from({length:n},(_,k)=>`<table class="rk" style="--r:6"><thead><tr><th>Ranking ${of}</th><th>W–L</th><th>+/−</th></tr></thead><tbody>${R.slice(k*6,k*6+6).map(x=>`<tr><td><i>${x.pos}</i><b>${esc(x.p.n)}</b></td><td>${x.w}–${x.l}</td><td>${plus(x.f-x.a)}</td></tr>`).join('')}</tbody></table>`):[`<h2>Ranking ${of}</h2><p class="emp">Starts after the first game with a score.</p>`]}
 /* what the middle panel shows in turn: each group's standings, or a division's latest results */
 function tvPages(){const many=S.D.length>1;return S.D.flatMap(d=>{const c=calc(d),of=many?`<small>${CAT[d.cat]}</small>`:'',P=[];
  if(many&&c.champ)P.push(`<h2>Champion ${of}</h2><p class="won">${esc(nm(d,c.champ))}</p>`);
  if(d.phase=='groups')for(const{g,rows}of standings(d,c))P.push(`<table style="--r:${rows.length}"><thead><tr><th>${g.name} ${many?`<small>${CAT[d.cat]}</small>`:''}</th><th>W–L</th><th>+/−</th></tr></thead><tbody>${rows.map(o=>{const x=o.f-o.a;return`<tr><td><b>${esc(nm(d,o.id))}</b></td><td>${o.w}–${o.l}</td><td>${x>0?'+':x<0?'−':''}${Math.abs(x)}</td></tr>`}).join('')}</tbody></table>`);
- else{const dn=ml(d).map(m=>c[m.id]).filter(o=>o.how=='score');if(isOpen(d))dn.sort((x,y)=>x.r.at-y.r.at);if(dn.length)P.push(`<table><thead><tr><th>Results ${many?`<small>${CAT[d.cat]}</small>`:''}</th><th></th></tr></thead><tbody>${dn.slice(-4).reverse().map(o=>`<tr><td><b>${esc(nm(d,o.w))}</b></td><td>${scoreTxt(o)}</td></tr>`).join('')}</tbody></table>`)}
+ else{if(isOpen(d))P.push(...tvRank(d,c,of));const dn=ml(d).map(m=>c[m.id]).filter(o=>o.how=='score');if(isOpen(d))dn.sort((x,y)=>x.r.at-y.r.at);if(dn.length)P.push(`<table><thead><tr><th>Results ${many?`<small>${CAT[d.cat]}</small>`:''}</th><th></th></tr></thead><tbody>${dn.slice(-4).reverse().map(o=>`<tr><td><b>${esc(nm(d,o.w))}</b></td><td>${scoreTxt(o)}</td></tr>`).join('')}</tbody></table>`)}
  return P})}
 const TURN=10000,tvTurn=n=>n?Math.floor(Date.now()/TURN)%n:0;
 let tvOn=0,tvShare=null;

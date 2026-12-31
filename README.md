@@ -15,6 +15,7 @@ For open play, choose **Open play** in **New session**, then add players. There 
 - Players with the fewest games go first, then whoever has waited longest. Partners and opponents are mixed.
 - Players can sit out and come back. Someone who arrives late or returns starts level with the player who has the fewest games.
 - A player on court can be replaced by someone who is waiting. A score is optional.
+- **Ranking** lists the players by wins, then point difference. Only games with a score count. The organizer, the players' link and the scorer link all have it.
 
 Courts have start, pause, stop and a match clock. A score takes two taps. Teams can substitute a player, swap places, forfeit or withdraw, and every change can be undone.
 
@@ -22,7 +23,7 @@ On the organizer's phone every court is a short strip, so three fit on one scree
 
 ## TV display
 
-**TV display** shows every court, the next three matches with what they are waiting for, and the standings of one group at a time (the latest results once the bracket starts). If sharing is on, it also shows a QR code for the players' link. It fits a TV or laptop screen without scrolling.
+**TV display** shows every court, the next three matches with what they are waiting for, and the standings of one group at a time (the latest results once the bracket starts). In open play it shows the ranking, up to the best 18, in turn with the latest results. If sharing is on, it also shows a QR code for the players' link. It fits a TV or laptop screen without scrolling.
 
 ## Keeping score point by point
 
@@ -57,7 +58,7 @@ Devices can't reach each other without internet. Scores entered on a scorer's ph
 
 Open a session and choose **Share**. There are two links, each with a QR code. Neither needs an account:
 
-- **For players**: courts, scores, standings and the bracket, updated about every 10 seconds. It can only be watched. Anyone with the link can see the players' names.
+- **For players**: courts, scores, standings, the open play ranking and the bracket, updated about every 10 seconds. It can only be watched. Anyone with the link can see the players' names.
   In the **Me** tab, players pick their name and see their court, their next opponent and their results.
 - **For a scorer**: also starts and stops matches, keeps score point by point and enters scores. It can't change teams or the draw. Send it only to your scorer.
 

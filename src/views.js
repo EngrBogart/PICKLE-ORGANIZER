@@ -1,5 +1,5 @@
 /* ---- views ---- */
-const ICON={play:'<path d="M2 6h20v12H2zM12 4v16M8 6v12M16 6v12"/>',bracket:'<path d="M3 5h6v6h6M3 17h6v-6M15 11h6"/>',groups:'<path d="M4 6h16M4 12h16M4 18h16"/>',teams:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6"/>',me:'<circle cx="12" cy="8" r="4.500"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/>'};
+const ICON={ranking:'<path d="M9 20V5h6v15M3 20v-9h6M15 14h6v6M2 20h20"/>',play:'<path d="M2 6h20v12H2zM12 4v16M8 6v12M16 6v12"/>',bracket:'<path d="M3 5h6v6h6M3 17h6v-6M15 11h6"/>',groups:'<path d="M4 6h16M4 12h16M4 18h16"/>',teams:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6"/>',me:'<circle cx="12" cy="8" r="4.500"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/>'};
 const bk=m=>m.stage=='final'?'fin':m.stage=='group'||m.stage=='open'?'gr':m.stage[0],bd=m=>`<span class="bd ${bk(m)}">${m.label}</span>`;
 const ready=(i,c=calc(S.D[i]))=>ml(S.D[i]).map(m=>c[m.id]).filter(o=>o.st=='ready'&&!liveOf(i,o.id));
 /* nobody can be on two courts at once, even across divisions */
