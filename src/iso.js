@@ -9,6 +9,7 @@ const isoAt=(x,y,z=0)=>[x-y+24.5,(x+y)/2-z*UP+8.6];
 const isoOrder=P=>{const s=[...P].sort((a,b)=>a.x+a.y-b.x-b.y);return[s.filter(p=>p.x<22),s.filter(p=>p.x>=22)]};
 /* the ball is hit at waist height, clears the net, and drops to the floor when the rally ends */
 const isoBall=h=>h<.4?h*7:2.8+(h-.4)*1.200;
+const EDGE={off:'#35e08a',play:'#ff9d1e',pause:'#ff9d1e',mp:'#ff3b30'}; // the same colors as --free, --busy and --mpt in page.html
 /* the canvas takes its colors from the theme, see [data-skin] in page.html */
 let isoSkin='',isoC={};const isoColors=()=>{const e=document.documentElement;if(isoSkin!=e.dataset.skin){isoSkin=e.dataset.skin;const c=getComputedStyle(e);for(const k of['fl','fl2','fl3','c2','kit','o2','o3','ball','nav'])isoC[k]=c.getPropertyValue('--'+k).trim()}return isoC};
 function isoDraw(cv,s,st){const w=cv.clientWidth,H=cv.clientHeight;if(!w)return;const C=isoColors(),r=Math.min(2,devicePixelRatio||1);if(cv.width!=Math.round(w*r)||cv.height!=Math.round(H*r)){cv.width=Math.round(w*r);cv.height=Math.round(H*r)}
@@ -17,7 +18,7 @@ function isoDraw(cv,s,st){const w=cv.clientWidth,H=cv.clientHeight;if(!w)return;
  const rect=(c,x,y,X,Y,z=0)=>area(c,[x,y,z],[X,y,z],[X,Y,z],[x,Y,z]),live=st!='off',ball=(x,y,z,R,c)=>{const[a,b]=isoAt(x,y,z);g.fillStyle=c;g.beginPath();g.arc(a,b,R,0,7);g.fill()};
  /* floor, court and lines */
  area(C.fl2,[-2.500,22,0],[46.500,22,0],[46.500,22,-.9],[-2.500,22,-.9]);area(C.fl3,[46.500,-4.500,0],[46.500,22,0],[46.500,22,-.9],[46.500,-4.500,-.9]);rect(C.fl,-2.500,-4.500,46.500,22);
- if(st=='play'){path([0,0],[44,0],[44,20],[0,20]);g.closePath();g.strokeStyle=C.ball;g.lineWidth=1.100;g.stroke()}
+ const edge={home:C.ball,...EDGE}[st];if(edge){path([0,0],[44,0],[44,20],[0,20]);g.closePath();g.strokeStyle=edge;g.lineWidth=1.100;g.stroke()}
  rect(live?C.c2:C.o2,0,0,44,20);rect(live?C.kit:C.o3,15,0,29,20);
  for(const q of[[[0,0],[44,0],[44,20],[0,20],[0,0]],[[15,0],[15,20]],[[29,0],[29,20]],[[0,10],[15,10]],[[29,10],[44,10]]])line('#fff',.32,...q);
  /* a bench for each team behind the far sideline */

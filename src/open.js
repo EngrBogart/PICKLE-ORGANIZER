@@ -57,6 +57,7 @@ function openDlgs(hd,d){const err=dlg.e?`<p class="err" role="alert">${esc(dlg.e
   +(x.court?opt2('Replace in this game',wt.length?`${esc(p.n)} sits out and the score and clock carry on`:'Nobody is waiting to step in','')+(wt.length?`<div class="f" style="padding-bottom:14px"><label for="os">Who steps in?<select id="os">${wt.map(y=>`<option value="${y.p.id}">${esc(y.p.n)} (${games(y.n)})</option>`).join('')}</select></label><button class="go" data-a="osub">Replace</button></div>`:''):'')
   +(p.on?opt2('Sit out',x.court?'Finishes this game, then is not called':'Not called until they are back in',`<button data-a="osit" data-v="${p.id}">Sit out</button>`):opt2('Back in','Joins the queue again',`<button class="go" data-a="oback" data-v="${p.id}">Back in</button>`))
   +`<div class="opt2"><div class="row edr">${fig(p,'mid',1)}<div class="seg" role="group" aria-label="Gender">${GN.map(([k,l])=>`<button data-a="olook" data-v="${k}" aria-pressed="${p.g==k}" aria-label="${l}">${l[0]}</button>`).join('')}</div><button class="link" data-a="olook">New look</button></div></div>`
+  +(x.w+x.l?opt2('Stats card','Wins, points and longest streak, to share',`<button data-a="stat" data-v="${esc(p.n)}">Make</button>`):'')
   +(x.n?'':opt2('Remove','They have not played yet',`<button class="bad" data-a="orm">Remove</button>`))}
 Object.assign(A,{
  oreg(){dlg={k:'oreg',e:'',p:[blank()]};openDlg('pn0')},
