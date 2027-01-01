@@ -20,7 +20,7 @@ const ptDo=(act,v)=>{const{o,h}=ptNow();ptPut(V.div,o,ptStep(h,act,v));pad()};
 function pad(){const e=$('pad'),on=!V.home&&!gated()&&!!V.pt;e.hidden=!on;document.body.classList.toggle('pt',on);if(!on){e.innerHTML='';return}
  const{d,o,x,won}=ptNow(),two=!single(d),l=liveOf(V.div,o.id),go=x&&!won,serve=x&&(two?x[3]==1?'First serve':'Second serve':'Serving');
  const side=(s,i)=>{const n=esc(nm(d,o[s])),me=x?.[2]==s;
-  return x?`<button class="sd${me&&!won?' on':''}${won==s?' won':''}" data-a="ptadd" aria-label="${n}, ${x[i]}${me&&go?`, ${serve}. Add a point`:''}"${me&&go?'':' disabled'}><span>${n}</span><strong>${x[i]}</strong><em>${won==s?'Winner':me&&go?serve:''}</em></button>`
+  return x?`<button class="sd${me&&!won?' on':''}${won==s?' won':''}" data-a="ptadd" aria-label="${n}, ${x[i]}${me&&go?`, ${serve}. Add a point`:''}"${me&&go?'':' disabled'}><span>${n}</span>${flip('p'+ptId(V.div,o.id)+s,x[i])}<em>${won==s?'Winner':me&&go?serve:''}</em></button>`
   :`<button class="sd" data-a="ptfirst" data-v="${s}"><span>${n}</span><em>Serves first</em></button>`};
  e.innerHTML=`<header><button data-a="ptx">Back</button><p>Court ${l.court}, ${o.m.label} to ${target(d,o.m)}</p><button data-a="ptundo"${x?'':' disabled'}>Undo</button></header>
  <div class="sds">${side('a',0)}${side('b',1)}</div><div class="pc">${!x?'<p>Who serves first? Tap the team.</p>'
