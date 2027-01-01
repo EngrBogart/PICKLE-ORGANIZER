@@ -6,7 +6,7 @@ If private/starting-session.json exists (a backup from the earlier Tournament
 Manager), it is built in as the first session, into private/ only, because it
 holds players' names. The public index.html never includes it.
 """
-import base64, json, pathlib
+import base64, hashlib, json, pathlib
 
 root = pathlib.Path(__file__).parent
 src = root / "src"
@@ -20,7 +20,8 @@ face = ("@font-face{font-family:'Archivo Variable';src:url(data:font/woff2;base6
 def build(target, data="null"):
     page = read("page.html").replace("/*FONTS*/", face)
     code = read("core.js").replace("/*DATA*/", data) + read("looks.js") + read("rally.js") + read("flair.js") + read("open.js") + read("cloud.js") + read("themes.js") + read("iso.js") + read("link.js") + read("points.js") + read("status.js") + read("tv.js") + read("me.js") + read("poster.js") + read("stats.js") + read("offline.js") + read("views.js")
-    target.write_text(page + code, encoding="utf-8")
+    mark = hashlib.sha256((page + code).encode()).hexdigest()[:10]  # open pages compare it to notice a new version
+    target.write_text(page + code.replace("/*BUILD*/", mark), encoding="utf-8")
     print("built", target.relative_to(root))
 
 

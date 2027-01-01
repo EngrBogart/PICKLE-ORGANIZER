@@ -177,7 +177,7 @@ document.addEventListener('change',e=>{const q=e.target.dataset.a2;if(e.target.i
 /* another window on this device (such as a TV screen) changed something */
 addEventListener('storage',e=>{if(e.key==KEY&&e.newValue&&!gated())take(e.newValue)});
 load();
-try{const o=JSON.parse(sessionStorage.getItem(KEY+'-view'));if(o&&!o.home&&DB.list.some(s=>s.id==o.sid)){V={...V,...o,tv:false};S=ses().S;V.div=Math.min(V.div,S.D.length-1)}}catch(e){}
+try{const o=JSON.parse(sessionStorage.getItem(KEY+'-view'));if(o&&!o.home&&DB.list.some(s=>s.id==o.sid)){V={...V,...o,tv:wasTv()};S=ses().S;V.div=Math.min(V.div,S.D.length-1);if(V.tv)tvKey()}}catch(e){}
 /* a share link opened again shows what this phone kept, also without internet */
 if(LINK&&V.home&&DB.list[0])A.open(DB.list[0].id);else render();
 soon(0);addEventListener('hashchange',()=>{if(LINK||/^#(watch|score)=/.test(location.hash))location.reload()});
