@@ -45,6 +45,8 @@ On the scorer link, starting a match opens a screen with only the numbers. **Kee
 
 Everyone else sees the running score within about ten seconds: on the court, on the TV display and on the players' phones. A ball marks the team that serves, with the server number in doubles. The result counts only after the final score is sent. The steps for **Undo** stay on the scorer's phone, also after a reload.
 
+With more than one court, the scorer link first asks **Which court is this phone for?** The phone then shows only that court, also after a reload, so three scorers can keep three courts with the same link. **Change court** asks again, and **Show all courts** gives the full view.
+
 Another phone with the scorer link can take over: **Keep score** carries on from the score on the court. It can undo its own taps, but not those of the first phone. Let only one phone tap at a time.
 
 ## Saving
@@ -117,6 +119,7 @@ Edit the files in `src/`, then run `python build.py`.
 | `src/link.js` | Share links for players and scorers, QR code |
 | `src/points.js` | Keeping score point by point |
 | `src/status.js` | Court colors, serve ball, running score and the strip on the TV display |
+| `src/court.js` | A scorer's phone for one court |
 | `src/tv.js` | TV display |
 | `src/me.js` | The Me tab on the players' link |
 | `src/poster.js` | The winner poster, a picture of the champion to post online |
