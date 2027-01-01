@@ -89,6 +89,10 @@ On Supabase's free plan, a project pauses after about a week with little use. Su
 
 Edit the files in `src/`, then run `python build.py`.
 
+Check the rules still work with one command. It needs [Node.js](https://nodejs.org) 22 or newer and nothing else to install:
+
+    node --test
+
 | File | Contents |
 | --- | --- |
 | `src/page.html` | Page layout and styles |
@@ -106,5 +110,6 @@ Edit the files in `src/`, then run `python build.py`.
 | `src/poster.js` | The winner poster, a picture of the champion to post online |
 | `src/offline.js`, `sw.js` | Opening the page without internet. `sw.js` must stay next to `index.html` |
 | `src/views.js` | Screens, forms and the homepage |
+| `tests/` | Tests for groups, bracket, scoring, undo and backups |
 
 The Archivo font is used under the SIL Open Font License (`src/archivo-LICENSE.txt`).
