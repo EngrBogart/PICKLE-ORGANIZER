@@ -45,7 +45,8 @@ const isObj=x=>x&&typeof x=='object',same=(a,b)=>a===b||isObj(a)&&isObj(b)&&Arra
 const EASY=['courts','name','date','lock'],idOf=(k,x)=>k=='live'?x.div+':'+x.id:x.id;
 /* b: the version both started from, m: mine, t: theirs. `up` is the name of the list or object that k is in */
 function mix(b,m,t,note,k='',up=''){if(same(m,t)||same(m,b))return t;if(same(t,b))return m;
- if(up=='res'){note.two=true;return t}if(up=='live'||EASY.includes(k))return t; // small things: whoever saved first
+ if(up=='res'){note.two=true;return t}if(up=='live'&&b&&m&&t)return same(m.pt,b.pt)?t:{...t,pt:m.pt}; // whoever saved first, but a point just scored here stays
+ if(up=='live'||EASY.includes(k))return t; // small things: whoever saved first
  const all=[b,m,t];
  if(k=='log')return[...m.slice(0,Math.max(0,m.length-b.length)),...t];
  if(all.every(l=>Array.isArray(l)&&l.every(x=>isObj(x)&&x.id))){const[B,M,T]=all.map(l=>new Map(l.map(x=>[idOf(k,x),x])));return[...new Set([...T.keys(),...M.keys()])].map(i=>mix(B.get(i),M.get(i),T.get(i),note,'',k)).filter(Boolean)}

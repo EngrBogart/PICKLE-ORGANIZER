@@ -1,7 +1,7 @@
 /* ---- keeping score point by point: one screen with only the numbers and the serve ----
    Side-out scoring: only the serving side scores. In doubles both partners serve before a side out, except that the
-   side starting the game begins on its second serve. Only on the scorer link. The running score stays on that phone
-   until the scorer sends the final score.
+   side starting the game begins on its second serve. Only on the scorer link. Every tap also puts the newest step on the
+   court (live[].pt), so the TV and the players' link show the running score. The steps before it stay on that phone.
    One button follows a lost rally: in doubles from first to second serve, then to a side out. In singles always a side out.
    A match is a list of steps [points a, points b, serving side, serve 1 or 2], newest last, so any tap can be undone */
 const PKEY=KEY+'-points';let pts=get(PKEY,{});
@@ -9,23 +9,27 @@ const ptStep=(h,act,v)=>{if(act=='first')return[[0,0,v,2]];if(act=='undo')return
  let[a,b,s,n]=h[h.length-1];if(act=='point')s=='a'?a++:b++;if(act=='lost'){if(v&&n==1)n=2;else{s=s=='a'?'b':'a';n=1}}return[...h,[a,b,s,n]]};
 /* the side that has won, if any: enough points and far enough ahead */
 const ptWon=([a,b],to,by)=>Math.max(a,b)>=to&&Math.abs(a-b)>=by?a>b?'a':'b':null;
+/* the serving side wins the match with its next point. Only the serving side can score */
+const ptMatch=(x,to,by)=>!!x&&!ptWon(x,to,by)&&!!ptWon([x[0]+(x[2]=='a'),x[1]+(x[2]=='b')],to,by);
 const ptId=(i,id)=>V.sid+':'+S.D[i].id+':'+id;
 const ptGet=(i,o)=>{const r=pts[ptId(i,o.id)];return r&&r.a==o.a&&r.b==o.b?r.h:[]}; // other teams now play this match: start again
-function ptPut(i,o,h){const k=ptId(i,o.id);delete pts[k];if(h)pts[k]={a:o.a,b:o.b,h};for(const x of Object.keys(pts).slice(0,-40))delete pts[x];try{put(PKEY,pts)}catch(e){}}
+function ptPut(i,o,h){const k=ptId(i,o.id);delete pts[k];if(h)pts[k]={a:o.a,b:o.b,h};const l=liveOf(i,o.id);if(l){if(h?.length)l.pt=h.at(-1);else delete l.pt}for(const x of Object.keys(pts).slice(0,-40))delete pts[x];try{put(PKEY,pts)}catch(e){}}
 const ptWipe=()=>{pts={};try{put(PKEY,null)}catch(e){}};
 const ptBtn=(l,o)=>{if(!scorer())return'';const h=ptGet(l.div,o),x=h[h.length-1];return`<button class="pts" data-a="pts" data-v="${o.id}" data-d="${l.div}">${x?`Keep score, now ${x[0]}–${x[1]}`:'Keep score'}</button>`};
 const ptNow=()=>{const d=D(),o=calc(d)[V.pt],h=ptGet(V.div,o),x=h[h.length-1];return{d,o,h,x,won:x&&ptWon(x,target(d,o.m),d.cfg.w)}};
-const ptDo=(act,v)=>{const{o,h}=ptNow();ptPut(V.div,o,ptStep(h,act,v));pad()};
+const ptDo=(act,v)=>{const{o,h}=ptNow();ptPut(V.div,o,ptStep(h,act,v));save();pad()};
 
-function pad(){const e=$('pad'),on=!V.home&&!gated()&&!!V.pt;e.hidden=!on;document.body.classList.toggle('pt',on);if(!on){e.innerHTML='';return}
- const{d,o,x,won}=ptNow(),two=!single(d),l=liveOf(V.div,o.id),go=x&&!won,serve=x&&(two?x[3]==1?'First serve':'Second serve':'Serving');
+let padHtml='';
+function pad(){const e=$('pad'),on=!V.home&&!gated()&&!!V.pt;e.hidden=!on;document.body.classList.toggle('pt',on);if(!on){e.innerHTML=padHtml='';return}
+ const{d,o,x,won}=ptNow(),two=!single(d),l=liveOf(V.div,o.id),go=x&&!won,mp=ptMatch(x,target(d,o.m),d.cfg.w),serve=x&&(two?x[3]==1?'First serve':'Second serve':'Serving');
  const side=(s,i)=>{const n=esc(nm(d,o[s])),me=x?.[2]==s;
-  return x?`<button class="sd${me&&!won?' on':''}${won==s?' won':''}" data-a="ptadd" aria-label="${n}, ${x[i]}${me&&go?`, ${serve}. Add a point`:''}"${me&&go?'':' disabled'}><span>${n}</span><strong>${x[i]}</strong><em>${won==s?'Winner':me&&go?serve:''}</em></button>`
+  return x?`<button class="sd${me&&!won?' on':''}${me&&mp?' mp':''}${won==s?' won':''}" data-a="ptadd" aria-label="${n}, ${x[i]}${me&&go?`, ${serve}${mp?', match point':''}. Add a point`:''}"${me&&go?'':' disabled'}><span>${me&&go?serveBall(x,two):''}${n}</span><strong>${x[i]}</strong><em>${won==s?'Winner':me&&go?(mp?'<b>Match point</b>':'')+serve:''}</em></button>`
   :`<button class="sd" data-a="ptfirst" data-v="${s}"><span>${n}</span><em>Serves first</em></button>`};
- e.innerHTML=`<header><button data-a="ptx">Back</button><p>Court ${l.court}, ${o.m.label} to ${target(d,o.m)}</p><button data-a="ptundo"${x?'':' disabled'}>Undo</button></header>
+ const html=`<header><button data-a="ptx">Back</button><p>Court ${l.court}, ${o.m.label} to ${target(d,o.m)}</p><button data-a="ptundo"${x?'':' disabled'}>Undo</button></header>
  <div class="sds">${side('a',0)}${side('b',1)}</div><div class="pc">${!x?'<p>Who serves first? Tap the team.</p>'
  :won?`<p>${esc(nm(d,o[won]))} wins</p><button class="big" data-a="ptsave">Send ${Math.max(x[0],x[1])}–${Math.min(x[0],x[1])} to the organizer</button>`
- :`<p>Score call <b>${x[2]=='a'?`${x[0]}–${x[1]}`:`${x[1]}–${x[0]}`}${two?'–'+x[3]:''}</b></p><button class="big${two&&x[3]==1?' sv2':''}" data-a="ptlost">${two&&x[3]==1?'Second serve':'Side out'}</button>`}</div>`}
+ :`<p>Score call <b>${x[2]=='a'?`${x[0]}–${x[1]}`:`${x[1]}–${x[0]}`}${two?'–'+x[3]:''}</b></p><button class="big${two&&x[3]==1?' sv2':''}" data-a="ptlost">${two&&x[3]==1?'Second serve':'Side out'}</button>`}</div>`;
+ if(html!=padHtml)e.innerHTML=padHtml=html} // drawing the same again would swallow a tap that is under way
 Object.assign(A,{
  pts(id,di){V.div=+di;V.pt=id;render()},ptx(){V.pt=null;render()},
  ptfirst(s){ptDo('first',s)},ptadd(){if(!ptNow().won)ptDo('point')},ptlost(){ptDo('lost',!single(D()))},ptundo(){ptDo('undo')},

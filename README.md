@@ -23,9 +23,13 @@ On the organizer's phone every court is a short strip, so three fit on one scree
 
 **From above / Isometric** above the courts changes how they are drawn, in tournaments, open play and on the TV display. On the organizer's phone it is under **⋯**. Each device remembers its own choice. The home and sign-in pages always show the isometric court.
 
+## Court colors
+
+The outline of a court is green when it is free, amber when a match is on it, and red at match point. Red needs a scorer who keeps score point by point.
+
 ## TV display
 
-**TV display** shows every court, the next three matches with what they are waiting for, and the standings of one group at a time (the latest results once the bracket starts). In open play it shows the ranking, up to the best 18, in turn with the latest results. If sharing is on, it also shows a QR code for the players' link. It fits a TV or laptop screen without scrolling.
+**TV display** shows every court, the next three matches with what they are waiting for, and the standings of one group at a time (the latest results once the bracket starts). In open play it shows the ranking, up to the best 18, in turn with the latest results. If sharing is on, it also shows a QR code for the players' link. A strip along the bottom runs through every court and the latest final scores. It all fits a TV or laptop screen without scrolling.
 
 ## Keeping score point by point
 
@@ -35,7 +39,7 @@ On the scorer link, starting a match opens a screen with only the numbers. **Kee
 - Tap the button at the bottom when the serving team loses the rally. In doubles it says **Second serve**, then **Side out**. The team that starts the game begins on its second serve. In singles it always says **Side out**.
 - **Undo** takes back any tap. When a team has won, tap **Send** to give the organizer the final score.
 
-The running score stays on that phone, also after a reload. The organizer and the players see only the final score, after it is sent.
+Everyone else sees the running score within about ten seconds: on the court, on the TV display and on the players' phones. A ball marks the team that serves, with the server number in doubles. The result counts only after the final score is sent. The steps for **Undo** stay on the scorer's phone, also after a reload.
 
 ## Saving
 
@@ -65,7 +69,7 @@ Devices can't reach each other without internet. Scores entered on a scorer's ph
 Open a session and choose **Share**. There are two links, each with a QR code. Neither needs an account:
 
 - **For players**: courts, scores, standings, the open play ranking and the bracket, updated about every 10 seconds. It can only be watched. Anyone with the link can see the players' names.
-  In the **Me** tab, players pick their name and see their court, their next opponent and their results.
+  In the **Me** tab, players pick their name and see their court, their next opponent and their results. **My stats card** makes a picture with their wins, points and longest winning streak to share. In open play, organizers can make one too, under **Players > Change**.
 - **For a scorer**: also starts and stops matches, keeps score point by point and enters scores. It can't change teams or the draw. Send it only to your scorer.
 
 Without internet, both keep the last scores on the phone. Scores entered on the scorer link are sent when the connection is back. If the page was closed before that, open the link again on the same phone to send them. If two people score the same match, the score saved online first is kept. Links work until you turn them off in **Share**.
@@ -101,9 +105,11 @@ Edit the files in `src/`, then run `python build.py`.
 | `src/themes.js` | The theme each account picks. The colors are in `src/page.html` |
 | `src/link.js` | Share links for players and scorers, QR code |
 | `src/points.js` | Keeping score point by point |
+| `src/status.js` | Court colors, serve ball, running score and the strip on the TV display |
 | `src/tv.js` | TV display |
 | `src/me.js` | The Me tab on the players' link |
 | `src/poster.js` | The winner poster, a picture of the champion to post online |
+| `src/stats.js` | The stats card, a picture of one player's results |
 | `src/offline.js`, `sw.js` | Opening the page without internet. `sw.js` must stay next to `index.html` |
 | `src/views.js` | Screens, forms and the homepage |
 

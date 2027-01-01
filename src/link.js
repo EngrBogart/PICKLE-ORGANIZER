@@ -4,7 +4,7 @@
 const SITE='https://engrbogart.github.io/PICKLE-ORGANIZER/';
 let linkOff=false;
 const role=()=>get(MKEY,{}).role||'view',scorer=()=>!!LINK&&role()=='score';
-const MAY={view:['tab','div','rd','tv','tvx','iso','me','mex'],score:['tab','div','rd','tv','tvx','iso','start','pause','resume','halt','stop','score','w','l','save','clear','odone','go','x','undo','pts','ptx','ptfirst','ptadd','ptlost','ptundo','ptsave']};
+const MAY={view:['tab','div','rd','tv','tvx','iso','me','mex','stat','pshare','x'],score:['tab','div','rd','tv','tvx','iso','start','pause','resume','halt','stop','score','w','l','save','clear','odone','go','x','undo','pts','ptx','ptfirst','ptadd','ptlost','ptundo','ptsave']};
 const may=a=>!LINK||MAY[role()].includes(a);
 /* takes away the buttons this link can't use. Matches stay visible, but can't be tapped */
 function trim(){if(!LINK)return;for(const b of document.querySelectorAll('[data-a]')){const ok=may(b.dataset.a);if(b.closest('.hdr'))b.style.display=ok?'':'none';else if(!ok)b.matches('.bm,.gm')?b.disabled=true:b.remove()}
@@ -27,7 +27,7 @@ async function linkRound(){adopt();let m=get(MKEY,{});if(!DB.list.length)m={role
 /* takes in the server's version. `base` is the text this browser's copy started from */
 function accept(r,base){if(!r){linkOff=true;for(const k of[KEY,MKEY])try{put(k,null)}catch(e){}wipe();return false}
  const m=get(MKEY,{});if(!r.data){put(MKEY,{...m,role:r.role,at:Date.now()});return true}
- if(dlg){again=true;return false} // don't change things under an open form
+ if(dlg&&dlg.k!='poster'){again=true;return false} // don't change things under an open form
  adopt();const t=r.data,s=DB.list[0];if(!okRemote(t))throw err('refused');let say='';
  if(!s)DB.list=[t];
  else if(r.role!='score'||!base||same(firm(s),firm(JSON.parse(base))))same(firm(s),firm(t))||(DB.list=[t]);

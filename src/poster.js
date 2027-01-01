@@ -22,11 +22,13 @@ function poster(d){const p=podium(d),e=document.createElement('canvas'),g=e.getC
  const x=636,w=W-M-x;let q=1098;for(const[l,t]of side){text(l,x,q,400,32,'#c6d0ec');let T=[t];if(fit(T,750,38,w)<30&&t.includes(' & '))T=t.split(' & ').map((v,i,a)=>i<a.length-1?v+' &':v);const s=fit(T,750,38,w);for(const v of T)text(v,x,q+=44,750,s,'#fff');q+=54}
  return e}
 let posterUrl='';
+/* makes a picture and shows it with buttons to share and save. Also used for the stats card, see stats.js */
+async function picture(q,make,alt,file){q=dlg={k:'poster',...q};openDlg();await Promise.all(['650 40px','900 semi-expanded 40px'].map(f=>document.fonts.load(f+' "Archivo Variable"'))).catch(()=>{});
+ const b=await new Promise(r=>make().toBlob(r,'image/png'));if(dlg!=q)return;if(!b){q.e='The picture could not be made. Try again.';return openDlg()}
+ URL.revokeObjectURL(posterUrl);q.url=posterUrl=URL.createObjectURL(b);q.alt=alt();q.name=file.replace(/[^\p{L}\p{N}]+/gu,'-')+'.png';q.file=new File([b],q.name,{type:'image/png'});openDlg()}
 Object.assign(A,{
- async poster(){const d=D(),q=dlg={k:'poster',cat:CAT[d.cat]};openDlg();await Promise.all(['650 40px','900 semi-expanded 40px'].map(f=>document.fonts.load(f+' "Archivo Variable"'))).catch(()=>{});
-  const b=await new Promise(r=>poster(d).toBlob(r,'image/png'));if(dlg!=q)return;if(!b){q.e='The picture could not be made. Try again.';return openDlg()}
-  URL.revokeObjectURL(posterUrl);q.url=posterUrl=URL.createObjectURL(b);const w=podium(d);q.alt=[w.title+': '+w.lines.join(' '),w.players,w.how+(w.score?' '+w.score:''),w.second&&'second '+w.second,w.third&&'third '+w.third].filter(Boolean).join(', ');q.name=(ses().name+' '+CAT[d.cat]).replace(/[^\p{L}\p{N}]+/gu,'-')+'.png';q.file=new File([b],q.name,{type:'image/png'});openDlg()},
+ poster(){const d=D();return picture({title:'Winner poster',cat:CAT[d.cat],again:'data-a="poster"'},()=>poster(d),()=>{const w=podium(d);return[w.title+': '+w.lines.join(' '),w.players,w.how+(w.score?' '+w.score:''),w.second&&'second '+w.second,w.third&&'third '+w.third].filter(Boolean).join(', ')},ses().name+' '+CAT[d.cat])},
  async pshare(){try{await navigator.share({files:[dlg.file]})}catch(e){if(e.name!='AbortError'&&dlg?.k=='poster'){dlg.e='Sharing didn’t open. Save the picture instead.';openDlg()}}}
 });
-function posterDlg(hd){if(dlg.k!='poster')return'';const{url,file,name,alt,e}=dlg,can=file&&navigator.canShare?.({files:[file]});
- return hd('Winner poster',dlg.cat)+(e?`<p class="err" role="alert">${esc(e)}</p>`:'')+(url?`<img class="po" src="${url}" width="1080" height="1350" alt="${esc(alt)}">${can?'<button class="go full" data-a="pshare">Share picture</button>':''}<a class="btn full${can?'':' go'}" href="${url}" download="${esc(name)}">Save picture</a>`:e?'<button class="full" data-a="poster">Try again</button>':'<p class="mut">Making the picture…</p>')}
+function posterDlg(hd){if(dlg.k!='poster')return'';const{title,again,url,file,name,alt,e}=dlg,can=file&&navigator.canShare?.({files:[file]});
+ return hd(title,dlg.cat)+(e?`<p class="err" role="alert">${esc(e)}</p>`:'')+(url?`<img class="po" src="${url}" width="1080" height="1350" alt="${esc(alt)}">${can?'<button class="go full" data-a="pshare">Share picture</button>':''}<a class="btn full${can?'':' go'}" href="${url}" download="${esc(name)}">Save picture</a>`:e?`<button class="full" ${again}>Try again</button>`:'<p class="mut">Making the picture…</p>')}
