@@ -45,6 +45,10 @@ Use **Back up** after each event, and **Open a backup** to bring a session back.
 
 Backups contain players' names. The `private/` folder is ignored by Git, so keep them there.
 
+## Themes
+
+Each account can pick one of six themes under **Account** on the home page: Night court, Ocean, Clay, Sunset, Berry or Graphite. The choice is saved with the account, so it also shows on its other devices, and it covers the TV display. An open device takes over a choice made on another one after a reload. The links for players and scorers and the winner poster always use Night court.
+
 ## Without internet
 
 Before an event at a place with no signal, do this once on each device while it has internet:
@@ -94,6 +98,7 @@ Edit the files in `src/`, then run `python build.py`.
 | `src/iso.js` | The isometric court view |
 | `src/open.js` | Open play: the rotation and its screens |
 | `src/cloud.js` | Login, saving online, combining changes from two devices |
+| `src/themes.js` | The theme each account picks. The colors are in `src/page.html` |
 | `src/link.js` | Share links for players and scorers, QR code |
 | `src/points.js` | Keeping score point by point |
 | `src/tv.js` | TV display |
