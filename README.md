@@ -45,6 +45,10 @@ On the scorer link, starting a match opens a screen with only the numbers. **Kee
 
 Everyone else sees the running score within about ten seconds: on the court, on the TV display and on the players' phones. A ball marks the team that serves, with the server number in doubles. The result counts only after the final score is sent. The steps for **Undo** stay on the scorer's phone, also after a reload.
 
+With more than one court, the scorer link first asks **Which court is this phone for?** The phone then shows only that court, also after a reload, so three scorers can keep three courts with the same link. **Change court** asks again, and **Show all courts** gives the full view.
+
+Another phone with the scorer link can take over: **Keep score** carries on from the score on the court. It can undo its own taps, but not those of the first phone. Let only one phone tap at a time.
+
 ## Saving
 
 Sessions are saved in the browser you use and online, so you see the same sessions on every device you sign in on. Each organizer sees only the sessions made with their account. The main account sees and can change everyone's, marked with who made them. If a session is changed on two devices at once, the changes are combined. If they can't be, both versions are kept. Signing out (**Account** on the home page) clears the sessions from that browser.
@@ -56,6 +60,10 @@ Backups contain players' names. The `private/` folder is ignored by Git, so keep
 ## Themes
 
 Each account can pick one of six themes under **Account** on the home page: Night court, Ocean, Clay, Sunset, Berry or Graphite. The choice is saved with the account, so it also shows on its other devices, and it covers the TV display. An open device takes over a choice made on another one after a reload. The links for players and scorers and the winner poster always use Night court.
+
+## New versions
+
+A page that is already open looks for a new version every five minutes and when you come back to it. **New version ready. Tap to reload** keeps your session and the running score. The TV display reloads by itself.
 
 ## Without internet
 
@@ -111,6 +119,7 @@ Edit the files in `src/`, then run `python build.py`.
 | `src/link.js` | Share links for players and scorers, QR code |
 | `src/points.js` | Keeping score point by point |
 | `src/status.js` | Court colors, serve ball, running score and the strip on the TV display |
+| `src/court.js` | A scorer's phone for one court |
 | `src/tv.js` | TV display |
 | `src/me.js` | The Me tab on the players' link |
 | `src/poster.js` | The winner poster, a picture of the champion to post online |

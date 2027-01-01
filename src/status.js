@@ -1,6 +1,6 @@
 /* ---- court status: green when a court is free, amber while a match is on it, red at match point ----
    The running score comes from a scorer who keeps it point by point, see points.js. Without one, a court stays amber */
-const ptOf=(l,o)=>scorer()&&ptGet(l.div,o).at(-1)||l.pt;
+const ptOf=l=>l.pt;
 const mpOf=(l,o)=>l.st=='play'&&ptMatch(ptOf(l,o),target(S.D[l.div],o.m),S.D[l.div].cfg.w);
 const serveBall=(x,two)=>`<i class="sb" aria-hidden="true">${two?x[3]:''}</i>`;
 /* the ball belongs beside side s: it serves, and the match is still going */

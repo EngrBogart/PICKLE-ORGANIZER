@@ -25,6 +25,7 @@ nav{display:flex;gap:24px}nav button{border:0;border-radius:0;padding:0;height:5
 .seg{display:flex;background:var(--soft);border-radius:7px;padding:3px}.seg button{border:0;background:none;height:34px;padding:0 12px;border-radius:5px;color:var(--mut)}.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px #14213a30}
 @media(max-width:640px){.wd{display:none}.sub{position:static}.sub .wrap{padding-block:8px}.sub .seg{width:100%}.seg button{flex:1;height:40px}nav{position:fixed;inset:auto 0 0;z-index:5;background:var(--bg);border-top:1px solid var(--line);gap:0;padding-bottom:env(safe-area-inset-bottom)}nav button{flex:1;height:60px;font-size:13px;display:grid;place-content:center;justify-items:center;gap:3px;border-bottom:0}nav button[aria-current=page]{border-top-color:var(--act);color:var(--act)}nav svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}}
 </style>
+<button id="newv" hidden>New version ready. Tap to reload</button>
 <div class="hdr"><header class="wrap row sp bar"><div class="row"><button data-a="home" id="hb" aria-label="Home, all sessions"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M6 9.500V20h12V9.500M10 20v-6h4v6"/></svg><span class="wd">Home</span></button><svg id="ball" viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="17" fill="#e0f04b" stroke="#a9b92a"/><g fill="#8c9b1a"><circle cx="18" cy="18" r="2.500"/><circle cx="10" cy="13" r="2.300"/><circle cx="26" cy="13" r="2.300"/><circle cx="10" cy="24" r="2.300"/><circle cx="26" cy="24" r="2.300"/><circle cx="18" cy="8" r="2"/><circle cx="18" cy="28.500" r="2"/></g></svg><div class="ttl"><h1 id="nm"></h1><div id="st"></div></div></div><div class="row acts" style="flex:none"><button data-a="share" id="shr">Share</button><button data-a="undo" id="undo" aria-label="Undo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Undo</span></button><button data-a="tv" id="tvb">TV<span class="wd"> display</span></button><button data-a="more" id="more" aria-label="More: courts, share, TV display"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button></div><button data-a="acct" id="acct">Account</button></header></div>
 <div class="sub"><div class="wrap"><nav id="nav" aria-label="Views"></nav><div class="seg" id="seg" role="group" aria-label="Division"></div></div></div>
 <p id="lk" role="status" hidden></p>
@@ -161,6 +162,10 @@ details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px 
 .sb{display:inline-grid;place-items:center;width:1.25em;height:1.25em;margin-right:.35em;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fbffc9,#e0f04b 55%,#b9c92c);color:#14213a;font:850 .8em/1 "Archivo Variable",sans-serif;vertical-align:.08em;box-shadow:0 0 .7em #e0f04b}
 #pad .sb{width:1.5em;height:1.5em;background:radial-gradient(circle at 35% 30%,#fff,#fdffe0);box-shadow:0 0 0 2px #0b1430,0 0 14px 5px #fff}
 #pad .sd.mp{box-shadow:inset 0 0 0 5px var(--mpt)}#pad .sd em b{background:#c3160c;color:#fff;border-radius:5px;padding:2px 9px;margin-right:9px;font-weight:750}
+/* a newer version of the page is online */
+#newv{position:fixed;inset:0 0 auto;z-index:9;height:48px;border:0;border-radius:0;background:#fff;color:#0b1430;font-weight:750;box-shadow:0 2px 10px #0006}#newv[hidden]{display:none}#newv:hover{background:#e9eefb;color:#0b1430}body.newv{padding-top:48px}.newv .sub{top:48px}.newv #pad{top:48px}
+/* a scorer's phone for one court */
+.solo .sub{display:none}.one1{max-width:640px}.band .hd button[data-a=courtx]{background:none;color:#fff;border-color:#ffffff80}.cpk{max-width:560px;margin:0 auto;display:grid;gap:12px}.cpk button{height:auto;min-height:76px;padding:10px 16px;display:grid;gap:2px;text-align:left;white-space:normal;border-left:8px solid var(--free)}.cpk button.play,.cpk button.pause{border-left-color:var(--busy)}.cpk button.mp{border-left-color:var(--mpt)}.cpk button.stop,.cpk button.all{border-left-color:var(--line)}.cpk button b{font-size:21px;font-weight:800}.cpk button span{font-weight:400;color:var(--mut)}.cpk .all{min-height:50px;place-items:center;border-left-width:1px}
 /* TV display: the strip along the bottom */
 #tk{flex:none;overflow:hidden;background:#000;color:#fff;font-size:calc(var(--u)*1.55);line-height:calc(var(--u)*3)}#tk div{display:flex;width:max-content;animation:tick linear infinite}@keyframes tick{to{transform:translateX(-50%)}}#tk ul{display:flex;list-style:none;margin:0;padding:0}#tk li{white-space:nowrap;padding-right:calc(var(--u)*3.4)}#tk li::before{content:"";display:inline-block;width:.62em;height:.62em;border-radius:50%;margin-right:.55em;background:#fff}#tk li.off::before{background:var(--free)}#tk li.play::before,#tk li.pause::before{background:var(--busy)}#tk li.mp::before{background:var(--mpt)}#tk li.mp em{color:#ff8a80}#tk strong{font-weight:850;color:var(--ball);margin:0 .25em}#tk li.fin::before{content:none}#tk b{font-weight:800;margin-right:.3em}#tk em{font-style:normal;font-weight:800;color:var(--ball);margin-left:.3em}
 .stb{margin:4px 0 14px}
@@ -747,7 +752,7 @@ const isoEmpty=()=>document.querySelectorAll('canvas[data-empty]').forEach(e=>is
 const SITE='https://engrbogart.github.io/PICKLE-ORGANIZER/';
 let linkOff=false;
 const role=()=>get(MKEY,{}).role||'view',scorer=()=>!!LINK&&role()=='score';
-const MAY={view:['tab','div','rd','tv','tvx','iso','me','mex','stat','pshare','x'],score:['tab','div','rd','tv','tvx','iso','start','pause','resume','halt','stop','score','w','l','save','clear','odone','go','x','undo','pts','ptx','ptfirst','ptadd','ptlost','ptundo','ptsave']};
+const MAY={view:['tab','div','rd','tv','tvx','iso','me','mex','stat','pshare','x'],score:['tab','div','rd','tv','tvx','iso','start','pause','resume','halt','stop','score','w','l','save','clear','odone','go','x','undo','pts','ptx','ptfirst','ptadd','ptlost','ptundo','ptsave','court','courtx']};
 const may=a=>!LINK||MAY[role()].includes(a);
 /* takes away the buttons this link can't use. Matches stay visible, but can't be tapped */
 function trim(){if(!LINK)return;for(const b of document.querySelectorAll('[data-a]')){const ok=may(b.dataset.a);if(b.closest('.hdr'))b.style.display=ok?'':'none';else if(!ok)b.matches('.bm,.gm')?b.disabled=true:b.remove()}
@@ -824,6 +829,7 @@ function qr(text){const b=[...new TextEncoder().encode(text)],N=37;if(b.length>1
    Side-out scoring: only the serving side scores. In doubles both partners serve before a side out, except that the
    side starting the game begins on its second serve. Only on the scorer link. Every tap also puts the newest step on the
    court (live[].pt), so the TV and the players' link show the running score. The steps before it stay on that phone.
+   Another scorer's phone carries on from the score on the court.
    One button follows a lost rally: in doubles from first to second serve, then to a side out. In singles always a side out.
    A match is a list of steps [points a, points b, serving side, serve 1 or 2], newest last, so any tap can be undone */
 const PKEY=KEY+'-points';let pts=get(PKEY,{});
@@ -834,7 +840,12 @@ const ptWon=([a,b],to,by)=>Math.max(a,b)>=to&&Math.abs(a-b)>=by?a>b?'a':'b':null
 /* the serving side wins the match with its next point. Only the serving side can score */
 const ptMatch=(x,to,by)=>!!x&&!ptWon(x,to,by)&&!!ptWon([x[0]+(x[2]=='a'),x[1]+(x[2]=='b')],to,by);
 const ptId=(i,id)=>V.sid+':'+S.D[i].id+':'+id;
-const ptGet=(i,o)=>{const r=pts[ptId(i,o.id)];return r&&r.a==o.a&&r.b==o.b?r.h:[]}; // other teams now play this match: start again
+/* the steps this phone knows. The score on the court (live[].pt) is the one that counts, since another phone may have kept
+   score in the meantime: go back to where the two agree, or carry on from the court's score without the steps before it */
+const ptSteps=(h,x)=>{if(!x)return[];const k=h.findLastIndex(y=>same(x,y));return k<0?[x]:h.slice(0,k+1)};
+const ptGet=(i,o)=>{const r=pts[ptId(i,o.id)],l=liveOf(i,o.id),h=r&&r.a==o.a&&r.b==o.b?r.h:[];return l?ptSteps(h,l.pt):h}; // other teams now play this match: start again
+/* a score taken over from another phone can't be undone further back. At 0-0 undo asks again who serves */
+const ptBack=h=>h.length>1||!!h.length&&!h[0][0]&&!h[0][1];
 function ptPut(i,o,h){const k=ptId(i,o.id);delete pts[k];if(h)pts[k]={a:o.a,b:o.b,h};const l=liveOf(i,o.id);if(l){if(h?.length)l.pt=h.at(-1);else delete l.pt}for(const x of Object.keys(pts).slice(0,-40))delete pts[x];try{put(PKEY,pts)}catch(e){}}
 const ptWipe=()=>{pts={};try{put(PKEY,null)}catch(e){}};
 const ptBtn=(l,o)=>{if(!scorer())return'';const h=ptGet(l.div,o),x=h[h.length-1];return`<button class="pts" data-a="pts" data-v="${o.id}" data-d="${l.div}">${x?`Keep score, now ${x[0]}–${x[1]}`:'Keep score'}</button>`};
@@ -843,23 +854,23 @@ const ptDo=(act,v)=>{const{o,h}=ptNow();ptPut(V.div,o,ptStep(h,act,v));save();pa
 
 let padKey='';
 function pad(){const e=$('pad'),on=!V.home&&!gated()&&!!V.pt;e.hidden=!on;document.body.classList.toggle('pt',on);if(!on){e.innerHTML=padKey='';return}
- const{d,o,x,won}=ptNow(),two=!single(d),l=liveOf(V.div,o.id),go=x&&!won,mp=ptMatch(x,target(d,o.m),d.cfg.w),serve=x&&(two?x[3]==1?'First serve':'Second serve':'Serving');
+ const{d,o,h,x,won}=ptNow(),two=!single(d),l=liveOf(V.div,o.id),go=x&&!won,mp=ptMatch(x,target(d,o.m),d.cfg.w),serve=x&&(two?x[3]==1?'First serve':'Second serve':'Serving');
  const side=(s,i)=>{const n=esc(nm(d,o[s])),me=x?.[2]==s;
   return x?`<button class="sd${me&&!won?' on':''}${me&&mp?' mp':''}${won==s?' won':''}" data-a="ptadd" aria-label="${n}, ${x[i]}${me&&go?`, ${serve}${mp?', match point':''}. Add a point`:''}"${me&&go?'':' disabled'}><span>${me&&go?serveBall(x,two):''}${n}</span>${flip('p'+ptId(V.div,o.id)+s,x[i])}<em>${won==s?'Winner':me&&go?(mp?'<b>Match point</b>':'')+serve:''}</em></button>`
   :`<button class="sd" data-a="ptfirst" data-v="${s}"><span>${n}</span><em>Serves first</em></button>`};
- const key=J([V.pt,l.court,nm(d,o.a),nm(d,o.b),x]);if(key==padKey)return;padKey=key; // drawing the same again would swallow a tap that is under way
- e.innerHTML=`<header><button data-a="ptx">Back</button><p>Court ${l.court}, ${o.m.label} to ${target(d,o.m)}</p><button data-a="ptundo"${x?'':' disabled'}>Undo</button></header>
+ const key=J([V.pt,l.court,nm(d,o.a),nm(d,o.b),x,ptBack(h)]);if(key==padKey)return;padKey=key; // drawing the same again would swallow a tap that is under way
+ e.innerHTML=`<header><button data-a="ptx">Back</button><p>Court ${l.court}, ${o.m.label} to ${target(d,o.m)}</p><button data-a="ptundo"${ptBack(h)?'':' disabled'}>Undo</button></header>
  <div class="sds">${side('a',0)}${side('b',1)}</div><div class="pc">${!x?'<p>Who serves first? Tap the team.</p>'
  :won?`<p>${esc(nm(d,o[won]))} wins</p><button class="big" data-a="ptsave">Send ${Math.max(x[0],x[1])}–${Math.min(x[0],x[1])} to the organizer</button>`
  :`<p>Score call <b>${x[2]=='a'?`${x[0]}–${x[1]}`:`${x[1]}–${x[0]}`}${two?'–'+x[3]:''}</b></p><button class="big${two&&x[3]==1?' sv2':''}" data-a="ptlost">${two&&x[3]==1?'Second serve':'Side out'}</button>`}</div>`}
 Object.assign(A,{
  pts(id,di){V.div=+di;V.pt=id;render()},ptx(){V.pt=null;render()},
- ptfirst(s){ptDo('first',s)},ptadd(){if(!ptNow().won)ptDo('point')},ptlost(){ptDo('lost',!single(D()))},ptundo(){ptDo('undo')},
+ ptfirst(s){ptDo('first',s)},ptadd(){if(!ptNow().won)ptDo('point')},ptlost(){ptDo('lost',!single(D()))},ptundo(){if(ptBack(ptNow().h))ptDo('undo')},
  ptsave(){const{o,x,won}=ptNow();if(!won)return;V.pt=null;dlg={k:'score',id:o.id,w:o[won],l:Math.min(x[0],x[1])};A.save()}
 });
 /* ---- court status: green when a court is free, amber while a match is on it, red at match point ----
    The running score comes from a scorer who keeps it point by point, see points.js. Without one, a court stays amber */
-const ptOf=(l,o)=>scorer()&&ptGet(l.div,o).at(-1)||l.pt;
+const ptOf=l=>l.pt;
 const mpOf=(l,o)=>l.st=='play'&&ptMatch(ptOf(l,o),target(S.D[l.div],o.m),S.D[l.div].cfg.w);
 const serveBall=(x,two)=>`<i class="sb" aria-hidden="true">${two?x[3]:''}</i>`;
 /* the ball belongs beside side s: it serves, and the match is still going */
@@ -880,6 +891,15 @@ function ticker(){const L=tickList(),k=calm.matches?tvTurn(L.length):0,item=t=>`
  const len=L.reduce((n,t)=>n+14+t.text.length,0),reps=Math.ceil(200/len),list=[...L.slice(k),...L.slice(0,k)].map(item).join(''),secs=Math.round(len*reps/5);
  return calm.matches?`<ul>${list}</ul>`:`<div style="animation-duration:${secs}s;animation-delay:-${Date.now()/1000%secs}s"><ul>${list.repeat(reps)}</ul><ul aria-hidden="true">${list.repeat(reps)}</ul></div>`}
 setInterval(()=>{const e=$('tk');if(V.tv&&S&&e&&calm.matches)e.innerHTML=ticker()},10000);
+/* ---- one phone per court, on the scorer link: the scorer taps which court the phone is for, and it then shows only that court.
+   The choice stays on this phone. 'all' shows every court, as the organizer sees them ---- */
+const COURTKEY=KEY+'-court',courtOf=(v,n)=>Number.isInteger(v)&&v>0&&v<=n?v:0;
+const myCourt=()=>scorer()&&S.courts>1?courtOf(get(COURTKEY,0),S.courts):0;
+const courtAsk=()=>scorer()&&S.courts>1&&!myCourt()&&get(COURTKEY,0)!='all';
+function courtPick(){return`<div class="wrap"><section class="sec cpk"><h2 class="mh">Which court is this phone for?</h2><p class="mut">It will show only that court. You can change it later.</p>${Array.from({length:S.courts},(_,k)=>{const l=S.live.find(l=>l.court==k+1),d=l&&S.D[l.div],o=l&&calc(d)[l.id],x=l&&ptOf(l);
+ return`<button class="${l?l.st+(mpOf(l,o)?' mp':''):'off'}" data-a="court" data-v="${k+1}"><b>Court ${k+1}</b><span>${l?`${esc(nm(d,o.a))} ${x?`${x[0]}–${x[1]}`:'vs'} ${esc(nm(d,o.b))}`:'Free'}</span></button>`}).join('')}<button class="all" data-a="court" data-v="all">Show all courts</button></section></div>`}
+const courtOne=n=>`<div class="band" style="--n:1"><div class="wrap one1"><div class="row sp hd"><h2>Court ${n}</h2><button data-a="courtx">Change court</button></div><div class="cts">${courts()}</div></div></div>`;
+Object.assign(A,{court(v){try{put(COURTKEY,v=='all'?v:+v)}catch(e){}V.tab='play';render();scrollTo(0,0)},courtx(){try{put(COURTKEY,null)}catch(e){}render();scrollTo(0,0)}});
 /* ---- TV display: the courts, who gets ready next, and standings or latest results, on one screen ---- */
 /* the next matches, one division after the other. Says what a match waits for: a court, or an earlier match with the same player */
 function upcoming(n){const busy=onCourt(),c0=new Map([...busy].map(([p,c])=>[p,'Court '+c]));
@@ -1007,6 +1027,16 @@ if(cloudOn&&'serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
  navigator.serviceWorker.ready.then(()=>{offReady=true;gated()||foot()});
  // ask the browser not to clear this site's storage by itself
  if(who||LINK?.[1]=='score')navigator.storage?.persist?.().catch(()=>{})}
+
+/* ---- a new version of the page: pages stay open for days, so look for one now and then and offer to reload ----
+   build.py puts a mark in the page that changes with its contents. The TV display has nobody to tap it, so it reloads by itself */
+const BUILD='600b9653a8',NKEY=KEY+'-newer',buildOf=t=>/const BUILD='(\w+)'/.exec(t)?.[1];let lookedAt=Date.now(),newer='';
+async function lookNewer(){if(!navigator.onLine||document.hidden||Date.now()-lookedAt<60000)return;lookedAt=Date.now();
+ try{const r=await fetch(location.pathname,{cache:'no-cache'}),v=r.ok&&buildOf(await r.text());if(!v)return;newer=v==BUILD?'':v}catch(e){return}newShow()}
+function newShow(){const on=!!newer&&!saveBad;$('newv').hidden=!on;document.body.classList.toggle('newv',on);
+ if(on&&V.tv&&!dlg)try{if(sessionStorage.getItem(NKEY)!=newer){sessionStorage.setItem(NKEY,newer);sessionStorage.setItem(NKEY+'-tv','1');location.reload()}}catch(e){}} // once per version, in case the old page comes back
+const wasTv=()=>{try{const t=sessionStorage.getItem(NKEY+'-tv');sessionStorage.removeItem(NKEY+'-tv');return!!t}catch(e){return false}};
+if(cloudOn&&/^https?:$/.test(location.protocol)){setInterval(lookNewer,300000);document.addEventListener('visibilitychange',lookNewer);$('newv').addEventListener('click',()=>{save();location.reload()})}
 /* ---- views ---- */
 const ICON={ranking:'<path d="M9 20V5h6v15M3 20v-9h6M15 14h6v6M2 20h20"/>',play:'<path d="M2 6h20v12H2zM12 4v16M8 6v12M16 6v12"/>',bracket:'<path d="M3 5h6v6h6M3 17h6v-6M15 11h6"/>',groups:'<path d="M4 6h16M4 12h16M4 18h16"/>',teams:'<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 4a4 4 0 0 1 0 8M19 15c2 1 3 3 3 6"/>',me:'<circle cx="12" cy="8" r="4.500"/><path d="M4 21c0-4.500 3.500-7 8-7s8 2.500 8 7"/>'};
 const bk=m=>m.stage=='final'?'fin':m.stage=='group'||m.stage=='open'?'gr':m.stage[0],bd=m=>`<span class="bd ${bk(m)}">${m.label}</span>`;
@@ -1015,15 +1045,16 @@ const ready=(i,c=calc(S.D[i]))=>ml(S.D[i]).map(m=>c[m.id]).filter(o=>o.st=='read
 const people=(i,o)=>[o.a,o.b].flatMap(t=>tm(S.D[i],t).players.map(low));
 const onCourt=()=>new Map(S.live.flatMap(l=>people(l.div,calc(S.D[l.div])[l.id]).map(p=>[p,l.court])));
 const clash=(i,o,m=onCourt())=>people(i,o).map(p=>m.get(p)).find(Boolean);
-function picks(n){const busy=onCourt(),r=[];for(const i of[V.div,...S.D.keys()].filter((x,k,a)=>a.indexOf(x)==k))for(const o of ready(i)){if(r.length>=n)return r;if(!clash(i,o,busy)){r.push({i,o});people(i,o).forEach(p=>busy.set(p,1))}}return r}
+/* phones that each show one court must agree on which match goes where, so there the order doesn't follow the open division */
+function picks(n){const busy=onCourt(),r=[];for(const i of[myCourt()?0:V.div,...S.D.keys()].filter((x,k,a)=>a.indexOf(x)==k))for(const o of ready(i)){if(r.length>=n)return r;if(!clash(i,o,busy)){r.push({i,o});people(i,o).forEach(p=>busy.set(p,1))}}return r}
 const nb=s=>s.split(' ').map(w=>`<span class="nb">${esc(w)}</span>`).join(' ');
 const pair=t=>`<span class="avp">${t.av.map(a=>fig(a)).join('')}</span>`;
-function courts(){const q=picks(S.courts-S.live.length);return Array.from({length:S.courts},(_,k)=>{const n=k+1,l=S.live.find(l=>l.court==n);
+function courts(){const only=myCourt();const q=picks(S.courts-S.live.length);return Array.from({length:S.courts},(_,k)=>{const n=k+1,l=S.live.find(l=>l.court==n);
  if(l){const d=S.D[l.div],o=calc(d)[l.id];const k=simKey(l),mp=mpOf(l,o),T={play:'Playing',pause:'Paused',stop:'Stopped'}[l.st],bt=(a,t,i,c='')=>`<button class="${c}" data-a="${a}" data-v="${o.id}" data-d="${l.div}">${i?`<svg viewBox="0 0 16 16" aria-hidden="true">${i}</svg>`:''}${t}</button>`,IP='<path d="M3 2h4v12H3zM9 2h4v12H9z"/>',IS='<path d="M2.500 2.500h11v11h-11z"/>',IG='<path d="M4 2l10 6-10 6z"/>';
   return`<div><div class="ct lv ${l.st}${mp?' mp':''}${iso?' iso':''}">${iso?'':'<div class="s"></div><div class="k"></div><div class="k"></div><div class="s"></div><i class="bn"></i><i class="bn r"></i>'}<canvas data-sim="${k}"${iso?` data-iso="${mp?'mp':l.st}"`:''} role="img" aria-label="${esc(nm(d,o.a))} and ${esc(nm(d,o.b))} on Court ${n}, seen from ${iso?'a corner':'above'}"></canvas>${l.st=='pause'?'<div class="ov"><b>Paused</b></div>':l.st=='stop'?'<div class="ov"><b>Match over</b></div>':intro(l)?`<div class="vs" style="--d:${l.at-Date.now()}ms"><b>${nb(nm(d,o.a))}</b><i>VS</i><b>${nb(nm(d,o.b))}</b></div>`:''}</div><div class="cap row sp"><div>${versus(l,o)}<small>Court ${n}, ${CAT[d.cat]} ${bd(o.m)} to ${target(d,o.m)}</small></div><span class="tag ${l.st}${mp?' mp':''}">${mp?'Match point':T} <span data-clock="${k}">${clock(l)}</span></span></div><div class="ctl">${l.st=='play'?bt('pause','Pause',IP)+bt('halt','Stop',IS):l.st=='pause'?bt('resume','Resume',IG,'pri')+bt('halt','Stop',IS):bt('resume','Resume',IG)+bt('score','Enter score','','pri')}${ptBtn(l,o)}</div></div>`}
  const pk=q.shift(),o=pk?.o,d=S.D[pk?pk.i:V.div],go=o?`<div class="c"><button data-a="start" data-v="${o.id}" data-d="${pk.i}" data-c="${n}">Start ${o.m.label}</button></div>`:'';
  if(iso)return`<div><div class="ct off iso"><canvas ${o?`data-sim="n:${pk.i}:${o.id}" data-iso="off"`:'data-empty'} aria-hidden="true"></canvas>${go}${winOn(n)}</div><div class="cap row"><div>${o?`<b>${esc(nm(d,o.a))} vs ${esc(nm(d,o.b))}</b><small>Court ${n}, next up: ${CAT[d.cat]} ${bd(o.m)} to ${target(d,o.m)}</small>`:`<b>Court ${n}</b><small>Open</small>`}</div></div></div>`;
- return`<div><div class="ct off"><div class="s${o?' nmx':''}">${o?`<span>${nb(nm(d,o.a))}</span>`:''}</div><div class="k"></div><div class="k"></div><div class="s${o?' nmx':''}">${o?`<span>${nb(nm(d,o.b))}</span>`:''}</div>${go}<i class="bn"></i><i class="bn r"></i>${o?`<canvas data-sim="n:${pk.i}:${o.id}" aria-hidden="true"></canvas>`:''}${winOn(n)}</div><div class="cap row"><div><b>Court ${n}</b><small>${o?`Next up: ${CAT[d.cat]} ${bd(o.m)} to ${target(d,o.m)}`:'Open'}</small></div></div></div>`}).join('')}
+ return`<div><div class="ct off"><div class="s${o?' nmx':''}">${o?`<span>${nb(nm(d,o.a))}</span>`:''}</div><div class="k"></div><div class="k"></div><div class="s${o?' nmx':''}">${o?`<span>${nb(nm(d,o.b))}</span>`:''}</div>${go}<i class="bn"></i><i class="bn r"></i>${o?`<canvas data-sim="n:${pk.i}:${o.id}" aria-hidden="true"></canvas>`:''}${winOn(n)}</div><div class="cap row"><div><b>Court ${n}</b><small>${o?`Next up: ${CAT[d.cat]} ${bd(o.m)} to ${target(d,o.m)}`:'Open'}</small></div></div></div>`}).filter((_,k)=>!only||k+1==only).join('')}
 /* on the organizer's phone every court is a short strip, so they all fit on one screen. Yellow marks what needs a tap */
 const small=()=>!LINK&&innerWidth<=640;
 function strips(){const q=picks(S.courts-S.live.length),many=S.D.length>1;return Array.from({length:S.courts},(_,k)=>{const n=k+1,l=S.live.find(l=>l.court==n),pk=l?null:q.shift(),i=l?l.div:pk?pk.i:-1,d=S.D[i],o=l?calc(d)[l.id]:pk?.o;
@@ -1032,7 +1063,7 @@ function strips(){const q=picks(S.courts-S.live.length),many=S.D.length>1;return
  return`<section class="cc ${l?l.st+(mpOf(l,o)?' mp':''):'off'}" aria-label="Court ${n}"><div class="cs">${half('a')}<i></i><i class="net"></i><i></i>${half('b')}${l?'':winOn(n)}</div><div class="row sp"><div class="cn"><h3>Court ${n}</h3><small>${o?`${bd(o.m)} ${many?CAT[d.cat]+' ':''}to ${target(d,o.m)}${l?`, ${{play:'playing',pause:'paused',stop:'over'}[l.st]}${(x=>x?` <b class="rs">${x[0]}–${x[1]}</b>`:'')(ptOf(l,o))} <span data-clock="${simKey(l)}">${clock(l)}</span>`:', up next'}`:'Open'}</small></div><div class="row">${!o?'':l?(l.st=='play'?ic('pause','Pause','M3 2h4v12H3zM9 2h4v12H9z'):ic('resume','Resume','M4 2l10 6-10 6z'))+bt('score','Enter score',l.st=='stop'?'pri':''):bt('start','Start match','pri',` data-c="${n}"`)}</div></div></section>`}).join('')}
 /* the header on a phone: how far the division is */
 const bar=(d,c)=>{const n=d.phase=='groups'?d.gm.length:0,k=n&&d.gm.filter(m=>c[m.id].st=='done').length;return`<p>${esc(status(d))}</p>${n?`<div class="pg" aria-hidden="true">${n>24?`<i class="on" style="flex:${k}"></i><i style="flex:${n-k}"></i>`:Array.from({length:n},(_,i)=>`<i${i<k?' class="on"':''}></i>`).join('')}</div>`:''}`};
-const courtBand=()=>small()&&!iso?`<div class="band ccs"><div class="wrap">${strips()}</div></div>`:`<div class="band" style="--n:${Math.min(S.courts,innerWidth>1000?3:2)}"><div class="wrap"><div class="row sp hd"><h2>${S.courts} ${S.courts==1?'court':'courts'}</h2><div class="row">${isoSeg()}<div class="row cnt"><button data-a="courts" data-v="-1" aria-label="Remove a court">−</button><button data-a="courts" data-v="1" aria-label="Add a court">+</button></div></div></div><div class="cts">${courts()}</div></div></div>`;
+const courtBand=()=>small()&&!iso?`<div class="band ccs"><div class="wrap">${strips()}</div></div>`:`<div class="band" style="--n:${Math.min(S.courts,innerWidth>1000?3:2)}"><div class="wrap"><div class="row sp hd"><h2>${S.courts} ${S.courts==1?'court':'courts'}</h2><div class="row">${scorer()&&S.courts>1?'<button data-a="courtx">Pick one</button>':''}${isoSeg()}<div class="row cnt"><button data-a="courts" data-v="-1" aria-label="Remove a court">−</button><button data-a="courts" data-v="1" aria-label="Add a court">+</button></div></div></div><div class="cts">${courts()}</div></div></div>`;
 const champ=(d,c)=>c.champ?`<div class="champ"><div class="wrap"><p>${CAT[d.cat]} champion</p><h2>${esc(nm(d,c.champ))}</h2>${LINK?'':'<button data-a="poster">Make a poster</button>'}</div></div>`:'';
 const ob=(d,id)=>bd(d.ms.find(m=>m.id==id));
 function card(d,o,st=''){const lv=liveOf(V.div,o.id),known=o.a||o.b;
@@ -1118,11 +1149,11 @@ function openDlg(focus){const e=$('dlg'),d=S&&!V.home?D():null,c=d&&calc(d),hd=(
  if(d&&isOpen(d))h+=openDlgs(hd,d);if(dlg.k=='more'){const n=S.courts,busy=S.live.some(l=>l.court==n);h=hd('More',ses().name)+opt2(n+(n==1?' court':' courts'),busy&&n>1?`Finish the match on Court ${n} to remove it`:'As many as you have free',`<div class="row"><button data-a="courts" data-v="-1" aria-label="Remove a court"${n<2||busy?' disabled':''}>−</button><button data-a="courts" data-v="1" aria-label="Add a court"${n>7?' disabled':''}>+</button></div>`)+opt2('Court view','On this device',isoSeg())+opt2('Share live scores','Links for players and for a scorer','<button data-a="share">Share</button>')+opt2('TV display','All courts on a big screen','<button data-a="tv">Open</button>')}
  h+=homeDlg(hd)+cloudDlg(hd)+shareDlg(hd)+posterDlg(hd);
  e.innerHTML=h;trim();if(!e.open)e.showModal();wake();if(focus)$(focus)?.focus()}
-function render(){if(S)S.D.forEach((d,i)=>plan(i));noteWins();if(V.pt&&!(S&&liveOf(V.div,V.pt))){V.pt=null;if(S)toast('This match is no longer on a court.',false)}save();remember();document.body.classList.toggle('home',V.home);document.body.classList.toggle('gate',gated());pad();if(gated()){$('tv').hidden=true;document.body.style.overflow='';$('nm').textContent='Pickleball Tournaments';$('app').innerHTML=loginView();isoEmpty();return}if(V.home){$('tv').hidden=true;document.body.style.overflow='';$('nm').textContent='Pickleball Tournaments';$('app').innerHTML=LINK?linkHome():homeView();foot();trim();wake();return}
+function render(){if(S)S.D.forEach((d,i)=>plan(i));noteWins();if(V.pt&&!(S&&liveOf(V.div,V.pt))){V.pt=null;if(S)toast('This match is no longer on a court.',false)}save();remember();document.body.classList.toggle('home',V.home);document.body.classList.toggle('gate',gated());pad();if(gated()){$('tv').hidden=true;document.body.style.overflow='';$('nm').textContent='Pickleball Tournaments';$('app').innerHTML=loginView();isoEmpty();return}if(V.home){$('tv').hidden=true;document.body.style.overflow='';$('nm').textContent='Pickleball Tournaments';$('app').innerHTML=LINK?linkHome():homeView();document.body.classList.remove('solo');foot();trim();wake();return}
  const d=D(),c=calc(d);$('nm').textContent=ses().name;$('st').innerHTML=small()?bar(d,c):'';document.body.classList.toggle('org',!LINK);document.body.classList.toggle('one',S.D.length==1);if($('undo'))$('undo').disabled=!past.length;
  $('seg').innerHTML=S.D.map((x,i)=>`<button data-a="div" data-v="${i}" aria-pressed="${i==V.div}">${CAT[x.cat].replace(/^Open (?!Play)/,'')}${S.D.filter(y=>y.cat==x.cat).length>1?' '+SKL[x.skill]:''}</button>`).join('');foot();
  const op=isOpen(d),tabs=op?Object.keys(oview):Object.keys(vw);if(player())tabs.push('me');if(!tabs.includes(V.tab))V.tab='play';$('nav').innerHTML=tabs.map(k=>`<button data-a="tab" data-v="${k}"${V.tab==k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>${op&&k=='teams'?'Players':k[0].toUpperCase()+k.slice(1)}</button>`).join('');
- $('seg').style.display=V.tab=='me'?'none':'';const typing=document.activeElement?.id=='mq';$('app').innerHTML=V.tab=='me'?meView():(op?oview:vw)[V.tab](d,c);if(typing&&$('mq')){$('mq').focus();$('mq').setSelectionRange(99,99)}$('tv').hidden=!V.tv;document.body.style.overflow=V.tv||V.pt?'hidden':'';
+ $('seg').style.display=V.tab=='me'?'none':'';const typing=document.activeElement?.id=='mq';const ask=courtAsk(),only=myCourt();document.body.classList.toggle('solo',ask||!!only);$('app').innerHTML=ask?courtPick():only?courtOne(only):V.tab=='me'?meView():(op?oview:vw)[V.tab](d,c);if(typing&&$('mq')){$('mq').focus();$('mq').setSelectionRange(99,99)}$('tv').hidden=!V.tv;document.body.style.overflow=V.tv||V.pt?'hidden':'';
  if(V.tv){$('toast').hidden=true;tvView()}
  trim();wake()}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled&&may(b.dataset.a))A[b.dataset.a](b.dataset.v,b.dataset.d,b.dataset.c)});
@@ -1186,7 +1217,7 @@ document.addEventListener('change',e=>{const q=e.target.dataset.a2;if(e.target.i
 /* another window on this device (such as a TV screen) changed something */
 addEventListener('storage',e=>{if(e.key==KEY&&e.newValue&&!gated())take(e.newValue)});
 load();
-try{const o=JSON.parse(sessionStorage.getItem(KEY+'-view'));if(o&&!o.home&&DB.list.some(s=>s.id==o.sid)){V={...V,...o,tv:false};S=ses().S;V.div=Math.min(V.div,S.D.length-1)}}catch(e){}
+try{const o=JSON.parse(sessionStorage.getItem(KEY+'-view'));if(o&&!o.home&&DB.list.some(s=>s.id==o.sid)){V={...V,...o,tv:wasTv()};S=ses().S;V.div=Math.min(V.div,S.D.length-1);if(V.tv)tvKey()}}catch(e){}
 /* a share link opened again shows what this phone kept, also without internet */
 if(LINK&&V.home&&DB.list[0])A.open(DB.list[0].id);else render();
 soon(0);addEventListener('hashchange',()=>{if(LINK||/^#(watch|score)=/.test(location.hash))location.reload()});
