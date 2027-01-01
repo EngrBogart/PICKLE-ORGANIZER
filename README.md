@@ -21,7 +21,7 @@ Courts have start, pause, stop and a match clock. A score takes two taps. Teams 
 
 On the organizer's phone every court is a short strip, so three fit on one screen. Yellow buttons are the ones waiting for you. The number of courts, **Share** and the TV display are under **⋯**.
 
-**From above / Isometric** above the courts changes how they are drawn, in tournaments, open play and on the TV display. On the organizer's phone it is under **⋯**. Each device remembers its own choice.
+**From above / Isometric** above the courts changes how they are drawn, in tournaments, open play and on the TV display. On the organizer's phone it is under **⋯**. Each device remembers its own choice. The home and sign-in pages always show the isometric court.
 
 ## TV display
 

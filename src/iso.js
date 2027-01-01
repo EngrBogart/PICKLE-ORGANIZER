@@ -64,4 +64,4 @@ function isoHead(g,p,[x,y]){const L=p.L,t=p.a+Math.atan2(Math.sin(Math.PI/4-p.a)
  for(const[q,a,b]of back)if(q.d>=0&&L.hr!='bun')dot(q,a,b,L.hc);
  g.restore()}
 /* open courts have nobody on them, so they are drawn once and not animated */
-const isoEmpty=()=>document.querySelectorAll('canvas[data-empty]').forEach(e=>isoDraw(e,null,'off'));
+const isoEmpty=()=>document.querySelectorAll('canvas[data-empty]').forEach(e=>isoDraw(e,null,e.dataset.empty||'off'));
