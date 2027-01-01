@@ -3,8 +3,8 @@ const test=require('node:test'),assert=require('node:assert'),fs=require('node:f
 const src=f=>fs.readFileSync(path.join(__dirname,'..','src',f),'utf8'),css=src('page.html');
 /* server: answer(method, body) gives {ok, j} or throws. `who` is the signed-in account */
 function load(answer,kept={}){const disk={...kept},root={dataset:{}},A={};
-  const app=new Function('KEY','LINK','A','J','get','put','call','token','document','addEventListener','soon','openDlg','$',`let who={id:'me'},dlg=null;const AKEY='login';`+src('themes.js')+';return{SKINS,skinSync,skinFrom,skin}')
-   ('k',null,A,JSON.stringify,(k,or)=>k=='login'?{id:'me'}:disk[k]??or,(k,v)=>{v==null?delete disk[k]:disk[k]=v},async(p,o={})=>answer(o.method,o.body&&JSON.parse(o.body)),async()=>'t',{documentElement:root},()=>{},()=>{},()=>{},()=>null);
+  const app=new Function('KEY','LINK','A','J','get','put','call','token','document','addEventListener','soon','openDlg','$','isoEmpty',`let who={id:'me'},dlg=null;const AKEY='login';`+src('themes.js')+';return{SKINS,skinSync,skinFrom,skin}')
+   ('k',null,A,JSON.stringify,(k,or)=>k=='login'?{id:'me'}:disk[k]??or,(k,v)=>{v==null?delete disk[k]:disk[k]=v},async(p,o={})=>answer(o.method,o.body&&JSON.parse(o.body)),async()=>'t',{documentElement:root},()=>{},()=>{},()=>{},()=>null,()=>{});
   return{...app,A,disk,shown:()=>root.dataset.skin}}
 const user=theme=>({ok:true,j:{user_metadata:{theme}}});
 
