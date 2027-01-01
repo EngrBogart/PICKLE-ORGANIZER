@@ -121,6 +121,8 @@ details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px 
 .frm{display:grid;gap:14px}.fld{display:grid;grid-template-columns:1fr auto;align-items:center;gap:10px;font-size:15px}.fld .seg button{min-width:42px}.dv{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px}.opt2{display:flex;justify-content:space-between;gap:14px;align-items:center;border-top:1px solid var(--line);padding:14px 0}.frm+.opt2{margin-top:18px}.opt2 small{display:block;color:var(--mut);font-size:15px}textarea{width:100%;font:13px/1.4 ui-monospace,monospace;border:1px solid var(--mut);border-radius:6px;background:var(--soft);color:inherit;padding:10px}
 @media(max-width:640px){.dv{grid-template-columns:1fr 1fr}.dv .link{grid-column:1/-1;justify-self:start}.home footer.wrap{padding-bottom:30px}.fld{grid-template-columns:1fr}.fld .seg{width:100%}}
 @media(max-width:640px){.sub:has(#seg[style*=none]){border:0}.sub:has(#seg[style*=none]) .wrap{padding-block:0}}
+/* isometric courts: the picture holds the court, bench and net */
+.ct.iso{display:block;margin-top:0;aspect-ratio:75.5/44.5;background:none;border:0;box-shadow:none;animation:none}.ct.iso::after{content:none}.ct.iso canvas{inset:0;width:100%;height:100%}.ct.iso .c{padding-top:9%}.ct.iso .ov{background:none;padding:14% 8% 0 0}.ct.iso .ov b{font-size:clamp(20px,8cqw,66px);text-shadow:0 2px 0 #0b1430,0 0 22px #0b1430,0 0 8px #0b1430}.ct.iso .vs{border-radius:8px}.band .hd{flex-wrap:wrap;gap:8px 16px}.vws{flex:none}.band .vws,#tv .vws{background:#ffffff1f}.band .vws button,#tv .vws button{border:0;color:#dcebe4;background:none}.band .vws button[aria-pressed=true],#tv .vws button[aria-pressed=true]{background:#fff;color:#14213a}.opt2 .vws button{padding:0 10px}
 /* winner poster */
 .champ .wrap button{margin-top:12px;background:#0b1430;border-color:#0b1430;color:#fff}.champ .wrap button:hover{filter:brightness(1.5)}@media(min-width:641px){.champ .wrap:has(button){position:relative;padding-right:200px}.champ .wrap button{position:absolute;right:20px;top:50%;translate:0 -50%;margin:0}}.po{display:block;width:auto;height:auto;max-width:100%;max-height:56dvh;margin:0 auto;border-radius:8px}a.btn{display:grid;place-items:center;border:1px solid var(--line);border-radius:6px;font-weight:600;text-decoration:none;color:var(--ink)}.go+a.btn{margin-top:8px}a.btn.go{background:var(--act);border-color:var(--act);color:#fff}
 </style>
@@ -223,7 +225,7 @@ const winPts=(d,m,l)=>Math.max(target(d,m),l+d.cfg.w);
 const A={
  tab(v){V.tab=v;render();scrollTo(0,0)},div(v){V.div=+v;render()},rd(v){V.rd=v;render()},
  more(){dlg={k:'more'};openDlg()},
- tv(){close();V.tv=true;render();tvKey();$('tv').querySelector('button').focus()},tvx(){V.tv=false;render()},
+ tv(){close();V.tv=true;render();tvKey();$('tv').querySelector('[data-a=tvx]').focus()},tvx(){V.tv=false;render()},
  courts(v){const n=S.courts+ +v;if(n<1||n>8)return;if(S.live.some(l=>l.court>n))return toast(`Finish the match on Court ${S.courts} first`,false);step(()=>S.courts=n);if(dlg?.k=='more')openDlg()},
  stop(id,di){close();step(()=>S.live=S.live.filter(l=>!(l.div==di&&l.id==id)))},
  score(id,di){if(di!=null)V.div=+di;const o=calc(D())[id];dlg={k:'score',id,w:o.r&&!o.r.ff?o.w:null,l:o.r&&!o.r.ff&&!o.r.ns?Math.min(o.r.sa,o.r.sb):null,had:!!o.r};openDlg()},
@@ -325,11 +327,11 @@ let raf=0,last=0;const calm=matchMedia('(prefers-reduced-motion:reduce)');
 /* the "VS" cover in a match's first seconds. Only its animation takes it away again, so leave it out when that can't run on time:
    animations are off on this device, or the match was started on a device whose clock is ahead of this one */
 const intro=l=>{const t=Date.now()-l.at;return!l.el&&!calm.matches&&t>=0&&t<2300};
-function paint(dt){const done=new Set();document.querySelectorAll('canvas[data-sim]').forEach(e=>{const s=simOf(e.dataset.sim);if(!s)return;if(dt&&!done.has(s)){done.add(s);seated(s)?wait(s,dt):tick(s,dt)}draw(e,s)});
+function paint(dt){const done=new Set();document.querySelectorAll('canvas[data-sim]').forEach(e=>{const s=simOf(e.dataset.sim);if(!s)return;if(dt&&!done.has(s)){done.add(s);seated(s)?wait(s,dt):tick(s,dt)}e.dataset.iso?isoDraw(e,s,e.dataset.iso):draw(e,s)});
  document.querySelectorAll('canvas[data-live]').forEach(e=>one(e,dt));
  document.querySelectorAll('[data-clock]').forEach(e=>{const[i,id]=e.dataset.clock.split(':'),l=liveOf(+i,id);if(!l)return;const t=clock(l);if(e.textContent!=t)e.textContent=t})}
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;paint(dt);raf=document.querySelector('canvas[data-sim],canvas[data-live],[data-clock]')?requestAnimationFrame(loop):0}
-function wake(){const use=new Set([...(S?.live||[]).map(simKey),...[...document.querySelectorAll('canvas[data-sim]')].map(e=>e.dataset.sim)]);for(const k of sims.keys())if(!use.has(k))sims.delete(k);figs();paint(0);if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
+function wake(){const use=new Set([...(S?.live||[]).map(simKey),...[...document.querySelectorAll('canvas[data-sim]')].map(e=>e.dataset.sim)]);for(const k of sims.keys())if(!use.has(k))sims.delete(k);figs();isoEmpty();paint(0);if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
 /* small figurines in lists and forms */
 const NONE={sk:'#c9d1de',hc:'#a9b3c4',sh:'#b8c1d0',pd:'#c9d1de',hr:'crew',x:''};
 const fig=(a,c='',live)=>`<canvas class="fg ${c}${a?'':' no'}" ${live?'data-live':'data-fig'}="${a?a.g+','+a.s:''}" aria-hidden="true"></canvas>`;
@@ -574,13 +576,78 @@ function cloudDlg(hd){if(dlg.k!='acct')return'';
 addEventListener('storage',e=>{if(e.key!=AKEY)return;const was=who;who=get(AKEY,null);let left=null;try{left=localStorage.getItem(KEY)}catch(x){}if(!who&&!left)wipe();else if(!was!=!who){if(who&&left&&left!=lastJson)take(left);else{if(who&&!left){DB={v:1,list:[]};lastJson=J(DB);S=null;V={...V,home:true,sid:null}}if(!who)lg.e=AGAIN;close();render()}soon(200)}});
 addEventListener('online',()=>soon(200));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)soon(200)});
+/* ---- isometric view: the same rally as in rally.js, drawn from a corner instead of from above.
+   Feet on the court become picture units: x runs down to the right, y down to the left, z (height) straight up ---- */
+const IKEY=KEY+'-iso';let iso=!!get(IKEY,false);
+Object.assign(A,{iso(v){iso=v=='1';try{put(IKEY,iso||null)}catch(e){}render();if(dlg?.k=='more')openDlg()}});
+const isoSeg=()=>`<div class="seg vws" role="group" aria-label="Court view">${[['0','From above'],['1','Isometric']].map(([v,t])=>`<button data-a="iso" data-v="${v}" aria-pressed="${iso==(v=='1')}">${t}</button>`).join('')}</div>`;
+const IW=75.5,IH=44.5,UP=1.2247; // size of the picture, and how tall one foot of height looks
+const isoAt=(x,y,z=0)=>[x-y+24.5,(x+y)/2-z*UP+8.6];
+/* the net is drawn between the players on the far side (x below 22) and those on the near side */
+const isoOrder=P=>{const s=[...P].sort((a,b)=>a.x+a.y-b.x-b.y);return[s.filter(p=>p.x<22),s.filter(p=>p.x>=22)]};
+/* the ball is hit at waist height, clears the net, and drops to the floor when the rally ends */
+const isoBall=h=>h<.4?h*7:2.8+(h-.4)*1.200;
+function isoDraw(cv,s,st){const w=cv.clientWidth,H=cv.clientHeight;if(!w)return;const r=Math.min(2,devicePixelRatio||1);if(cv.width!=Math.round(w*r)||cv.height!=Math.round(H*r)){cv.width=Math.round(w*r);cv.height=Math.round(H*r)}
+ const g=cv.getContext('2d'),u=Math.min(w/IW,H/IH)*r;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,cv.width,cv.height);g.setTransform(u,0,0,u,(cv.width-IW*u)/2,(cv.height-IH*u)/2);g.lineJoin=g.lineCap='round';
+ const path=(...p)=>{g.beginPath();p.forEach((q,i)=>g[i?'lineTo':'moveTo'](...isoAt(...q)))},area=(c,...p)=>{path(...p);g.closePath();g.fillStyle=c;g.fill()},line=(c,t,...p)=>{path(...p);g.strokeStyle=c;g.lineWidth=t;g.stroke()};
+ const rect=(c,x,y,X,Y,z=0)=>area(c,[x,y,z],[X,y,z],[X,Y,z],[x,Y,z]),live=st!='off',ball=(x,y,z,R,c)=>{const[a,b]=isoAt(x,y,z);g.fillStyle=c;g.beginPath();g.arc(a,b,R,0,7);g.fill()};
+ /* floor, court and lines */
+ area('#0a3325',[-2.500,22,0],[46.500,22,0],[46.500,22,-.9],[-2.500,22,-.9]);area('#072a1e',[46.500,-4.500,0],[46.500,22,0],[46.500,22,-.9],[46.500,-4.500,-.9]);rect('#2b8563',-2.500,-4.500,46.500,22);
+ if(st=='play'){path([0,0],[44,0],[44,20],[0,20]);g.closePath();g.strokeStyle='#e0f04b';g.lineWidth=1.100;g.stroke()}
+ rect(live?'#2467e6':'#22589f',0,0,44,20);rect(live?'#3d86f5':'#2f6cb8',15,0,29,20);
+ for(const q of[[[0,0],[44,0],[44,20],[0,20],[0,0]],[[15,0],[15,20]],[[29,0],[29,20]],[[0,10],[15,10]],[[29,10],[44,10]]])line('#fff',.32,...q);
+ /* a bench for each team behind the far sideline */
+ for(const x of[3,30]){rect('#0b122033',x,-4,x+11,-1.800);for(const q of[x+.6,x+10.400])line('#5f3d1e',.4,[q,-2.400,0],[q,-2.400,1.300]);area('#8a5a2c',[x,-2,1.100],[x+11,-2,1.100],[x+11,-2,1.500],[x,-2,1.500]);rect('#d8a064',x,-4,x+11,-2,1.500)}
+ const net=()=>{area('#0b122030',[22,0],[22,20],[20.600,20],[20.600,0]);area('#0b143055',[22,-1,0],[22,21,0],[22,21,3],[22,-1,3]);g.globalAlpha=.4;for(let y=0;y<21;y++)line('#fff',.09,[22,y,0],[22,y,2.900]);for(const z of[.7,1.400,2.100])line('#fff',.09,[22,-1,z],[22,21,z]);g.globalAlpha=1;line('#fff',.55,[22,-1,2.900],[22,21,2.900]);for(const y of[-1,21])line('#0b1430',.5,[22,y,0],[22,y,3.100])};
+ const b=s?.b,inPlay=b&&!b.off,z=b?isoBall(b.h):0;
+ if(inPlay){const[x,y]=isoAt(b.x,b.y);g.fillStyle='#0b122066';g.beginPath();g.ellipse(x,y,.6,.3,0,0,7);g.fill()}
+ const fly=()=>{if(!inPlay)return;s.tr.forEach(([x,y,h],i)=>{const q=i/s.tr.length;g.globalAlpha=q*.5;ball(x,y,isoBall(h),.15+q*.45,'#eaff4d')});g.globalAlpha=.28;ball(b.x,b.y,z,1.500,'#f4ff8a');g.globalAlpha=1;ball(b.x,b.y,z,.72,'#eaff4d');g.strokeStyle='#5f6a0e';g.lineWidth=.12;g.stroke()};
+ const[far,nearer]=s?isoOrder(s.P):[[],[]];for(const p of far)isoMan(g,p);if(inPlay&&b.x<22)fly();net();for(const p of nearer)isoMan(g,p);if(inPlay&&b.x>=22)fly();
+ if(!s)return;
+ for(const f of s.fx){const[x,y]=isoAt(f.x,f.y,2.800);g.globalAlpha=1-f.t;g.strokeStyle='#f4ff8a';g.lineWidth=.35;g.beginPath();g.arc(x,y,.8+f.t*3,0,7);g.stroke()}g.globalAlpha=1;
+ /* names under the feet, in screen pixels so they stay readable */
+ const m=g.getTransform();g.setTransform(1,0,0,1,0,0);g.textAlign='center';g.textBaseline='middle';const fs=Math.max((w<280?10:12)*r,1.700*u);g.font=`650 ${fs}px "Archivo Variable",sans-serif`;
+ for(const p of s.P){const[a,c]=isoAt(p.x,p.y),tw=g.measureText(p.n).width+8*r,x=clamp(m.e+a*u,tw/2,cv.width-tw/2),y=clamp(m.f+(c+1.100)*u+fs*.7,0,cv.height-fs*.65);g.fillStyle='#14213ae0';g.beginPath();g.roundRect(x-tw/2,y-fs*.62,tw,fs*1.240,fs*.3);g.fill();g.fillStyle='#fff';g.fillText(p.n,x,y+fs*.05)}}
+/* one standing (or seated) player. Every part is placed in feet, forward and to the right of where the player looks, then drawn back to front */
+function isoMan(g,p){const L=p.L,k=1.250,c=Math.cos(p.a),n=Math.sin(p.a),[X,Y]=isoAt(p.x,p.y),at=(f,r,z)=>{const x=(f*c-r*n)*k,y=(f*n+r*c)*k;return[X+x-y,Y+(x+y)/2-z*k*UP,x+y]};
+ const sit=clamp((-1.800-p.y)/1.200,0,1),st=Math.sin(p.ph)*.8*p.mv,sw=Math.sin(p.sw*Math.PI),tap=p.up*Math.max(0,Math.sin(p.tm*7))*.2,hip=2-.7*sit,sh=hip+1.750,Q=[];
+ const limb=(d,t,c,...q)=>{const P=q.map(v=>at(...v));Q.push([P.reduce((a,v)=>a+v[2],0)/P.length+d,()=>{g.strokeStyle=c;g.lineWidth=t;g.beginPath();P.forEach((v,i)=>g[i?'lineTo':'moveTo'](v[0],v[1]));g.stroke()}])};
+ g.fillStyle='#0b122044';g.beginPath();g.ellipse(X,Y,1.900,.95,0,0,7);g.fill();
+ for(const[r,q]of[[-.42,st],[.42,-st]]){const kn=[q*.5+sit*1.300+.1,r,hip*.5+sit*.65],ft=[q+sit*1.300,r,.15+(r>0?tap:0)+Math.max(0,q)*.25];limb(-.1,.95,'#14213a',[0,r,hip],kn);limb(-.1,.7,L.sk,kn,ft);limb(0,.75,'#fff',ft,[ft[0]+.35,r,ft[2]])}
+ limb(0,2.100,L.sh,[0,0,hip+.25],[0,0,sh-.45]);limb(.02,1.300,L.sh,[0,-.62,sh-.35],[0,.62,sh-.35]);
+ limb(0,.62,L.sk,[0,-1,sh-.35],[.35-st*.4,-1.200,sh-1],[.8-st*.5,-1.050,sh-1.250]);
+ const A=.5-sw*1.400,hx=.25+Math.cos(A)*.95,hy=1.050+Math.sin(A)*.95,hz=sh-1+sw*.5;limb(0,.62,L.sk,[0,1,sh-.35],[.2,1.300,sh-1],[hx,hy,hz]);
+ const px=hx+Math.cos(A)*.45,py=hy+Math.sin(A)*.45,pz=hz+.65;limb(.1,.35,'#14213a',[hx,hy,hz],[px,py,pz]);limb(.12,1.650,'#14213a',[px,py,pz+.25],[px,py,pz+.7]);limb(.14,1.350,L.pd,[px,py,pz+.25],[px,py,pz+.7]);
+ Q.sort((a,b)=>a[0]-b[0]).forEach(q=>q[1]());
+ isoHead(g,p,at(.08,0,sh+.75))}
+/* the head turns with the player, and toward you while they wait on the bench */
+function isoHead(g,p,[x,y]){const L=p.L,t=p.a+Math.atan2(Math.sin(Math.PI/4-p.a),Math.cos(Math.PI/4-p.a))*p.up,R=1.450,c=Math.cos(t),n=Math.sin(t);
+ /* a point on the head: forward, right, up, in head sizes. d tells how far it faces you */
+ const at=(f,r,z)=>{const a=f*c-r*n,b=f*n+r*c;return{x:(a-b)*.7071*R,y:((a+b)*.3536-z*.866)*R,d:(a+b)*.6124+z*.5}},dot=(q,a,b,c)=>{g.fillStyle=c;g.beginPath();g.ellipse(q.x,q.y,a*R,b*R,0,0,7);g.fill()},seen=d=>clamp((d+.1)*3,0,1);
+ const wide=(q,a)=>Math.max(.05,a*clamp(q.d*1.400,0,1)),back=[],add=(q,a,b)=>back.push([q,a,b]);
+ if(L.hr=='long')add(at(-.55,0,-.55),.72,.85);if(L.hr=='bob')add(at(-.3,0,-.25),.95,.8);if(L.hr=='pony')add(at(-1.150,0,-.15),.36,.72);if(L.hr=='bun')add(at(-.55,0,.95),.42,.38);
+ g.save();g.translate(x,y);g.rotate(p.up*Math.sin(p.tm*.9)*.07);for(const[q,a,b]of back)if(q.d<0||L.hr=='bun')dot(q,a,b,L.hc);
+ dot({x:0,y:0},1,1,L.hc);g.save();g.beginPath();g.arc(0,0,R*1.010,0,7);g.clip(); // hair all round, then the face on the side they look
+ const f=at(.5,0,-.3);g.globalAlpha=seen(at(1,0,-.1).d+.35);dot(f,.86,.84,L.sk);
+ if(L.beard){const q=at(.72,0,-.72);g.globalAlpha=seen(q.d+.2);dot(q,.6,.4,L.hc)}
+ for(const r of[-.34,.34]){const q=at(.93,r,-.08);g.globalAlpha=seen(q.d);if(p.tm%3.200<.13&&p.up>.5)dot(q,.14,.03,'#1b1a22');else dot(q,wide(q,.13),.17,'#1b1a22');if(L.x=='glass'){g.strokeStyle='#1b1a22';g.lineWidth=.14;g.beginPath();g.ellipse(q.x,q.y,wide(q,.3)*R,.3*R,0,0,7);g.stroke()}}
+ const mo=at(.87,0,-.5);g.globalAlpha=seen(mo.d);g.strokeStyle=L.beard?'#fff':'#8a3b2c';g.lineWidth=.2;g.beginPath();g.moveTo(mo.x-.3,mo.y-.05);g.quadraticCurveTo(mo.x,mo.y+.2,mo.x+.3,mo.y-.05);g.stroke();g.globalAlpha=1;
+ const ring=(z,w)=>{g.beginPath();for(let i=0;i<=24;i++){const e=i/24*Math.PI*2,q=at(Math.cos(e)*.92,Math.sin(e)*.92,z);q.d>-.05?g.lineTo(q.x,q.y):g.moveTo(q.x,q.y)}g.strokeStyle=L.band;g.lineWidth=w;g.stroke()};
+ if(L.x=='band')ring(.38,.42);if(L.x=='cap'){const q=at(-.12,0,.6);dot(q,1.050,.72,L.band)}g.restore();
+ if(L.hr=='curl'&&L.x!='cap')for(let i=0;i<7;i++){const e=i/7*Math.PI*2+t,q=at(Math.cos(e)*.72-.2,Math.sin(e)*.75,.62);dot(q,.38,.34,L.hc)}
+ if(L.hr=='spike'&&L.x!='cap')for(const r of[-.5,0,.5])dot(at(.1,r,.95),.24,.34,L.hc);
+ if(L.x=='cap'){const q=at(1.020,0,.28);if(q.d>-.2)dot(q,.55,.2,L.band)}
+ for(const[q,a,b]of back)if(q.d>=0&&L.hr!='bun')dot(q,a,b,L.hc);
+ g.restore()}
+/* open courts have nobody on them, so they are drawn once and not animated */
+const isoEmpty=()=>document.querySelectorAll('canvas[data-empty]').forEach(e=>isoDraw(e,null,'off'));
 /* ---- share links: people without an account open a session with a key in the address ----
    #watch=KEY shows live scores. #score=KEY can also run the courts and enter scores. The server decides what a key
    may do (supabase/migrations); hiding buttons here only keeps the screen simple. */
 const SITE='https://engrbogart.github.io/PICKLE-ORGANIZER/';
 let linkOff=false;
 const role=()=>get(MKEY,{}).role||'view',scorer=()=>!!LINK&&role()=='score';
-const MAY={view:['tab','div','rd','tv','tvx','me','mex'],score:['tab','div','rd','tv','tvx','start','pause','resume','halt','stop','score','w','l','save','clear','odone','go','x','undo','pts','ptx','ptfirst','ptadd','ptlost','ptundo','ptsave']};
+const MAY={view:['tab','div','rd','tv','tvx','iso','me','mex'],score:['tab','div','rd','tv','tvx','iso','start','pause','resume','halt','stop','score','w','l','save','clear','odone','go','x','undo','pts','ptx','ptfirst','ptadd','ptlost','ptundo','ptsave']};
 const may=a=>!LINK||MAY[role()].includes(a);
 /* takes away the buttons this link can't use. Matches stay visible, but can't be tapped */
 function trim(){if(!LINK)return;for(const b of document.querySelectorAll('[data-a]')){const ok=may(b.dataset.a);if(b.closest('.hdr'))b.style.display=ok?'':'none';else if(!ok)b.matches('.bm,.gm')?b.disabled=true:b.remove()}
@@ -708,16 +775,16 @@ async function tvKey(){if(LINK||!cloudOn||!who)return;const id=V.sid;try{const r
 const tvLink=()=>LINK?LINK[1]=='watch'&&role()=='view'?LINK[2]:'':tvShare?.id==V.sid?tvShare.key:'';
 function tvCourts(){return Array.from({length:S.courts},(_,k)=>{const n=k+1,l=S.live.find(l=>l.court==n),d=l&&S.D[l.div],o=l&&calc(d)[l.id],key=l&&simKey(l);
  const lines='<div class="s"></div><div class="k"></div><div class="k"></div><div class="s"></div><i class="bn"></i><i class="bn r"></i>';
- return l?`<section class="tc"><div class="ct lv ${l.st}">${lines}<canvas data-sim="${key}" aria-hidden="true"></canvas>${l.st=='play'?'':`<div class="ov"><b>${l.st=='pause'?'Paused':'Match over'}</b></div>`}</div><div class="in"><p>Court ${n}, ${o.m.label}${S.D.length>1?' '+CAT[d.cat]:''}</p><span class="tag ${l.st}" data-clock="${key}">${clock(l)}</span>${[o.a,o.b].map(t=>`<b${nm(d,t).length>20?' class="lg"':''}>${esc(nm(d,t))}</b>`).join('')}</div></section>`
- :`<section class="tc"><div class="ct off">${lines}</div><div class="in"><p>Court ${n}</p><b>Open</b></div></section>`}).join('')}
+ return l?`<section class="tc"><div class="ct lv ${l.st}${iso?' iso':''}">${iso?'':lines}<canvas data-sim="${key}"${iso?` data-iso="${l.st}"`:''} aria-hidden="true"></canvas>${l.st=='play'?'':`<div class="ov"><b>${l.st=='pause'?'Paused':'Match over'}</b></div>`}</div><div class="in"><p>Court ${n}, ${o.m.label}${S.D.length>1?' '+CAT[d.cat]:''}</p><span class="tag ${l.st}" data-clock="${key}">${clock(l)}</span>${[o.a,o.b].map(t=>`<b${nm(d,t).length>20?' class="lg"':''}>${esc(nm(d,t))}</b>`).join('')}</div></section>`
+ :`<section class="tc"><div class="ct off${iso?' iso':''}">${iso?'<canvas data-empty></canvas>':lines}</div><div class="in"><p>Court ${n}</p><b>Open</b></div></section>`}).join('')}
 function tvView(){const n=S.courts,cols=n<5?n:n<7?3:4,two=n>4,up=upcoming(3),P=tvPages(),k=tvLink(),d=S.D[0],c=calc(d),won=S.D.length==1&&c.champ;tvOn=tvTurn(P.length);
  const sub=S.D.length>1?S.D.map(d=>CAT[d.cat]).filter((x,i,a)=>a.indexOf(x)==i).join(', '):CAT[d.cat]+({groups:', round robin',bracket:', double elimination'}[d.phase]||'');
  const had=document.activeElement?.closest?.('#tv')!=null;
- $('tv').innerHTML=`<header class="row sp"><div><h1>${esc(ses().name)}</h1><p>${sub}</p></div><button data-a="tvx">Close display</button></header>
+ $('tv').innerHTML=`<header class="row sp"><div><h1>${esc(ses().name)}</h1><p>${sub}</p></div><div class="row">${isoSeg()}<button data-a="tvx">Close display</button></div></header>
  <div class="tcs${two?' r2':n==4?' n4':''}" style="--n:${cols};--w:${two?13.8:n==1?36:n==2?35:40}">${tvCourts()}</div>
  <div class="tp"><div>${won?`<h2>Champion</h2><p class="won">${esc(nm(d,won))}</p>`:`<h2>Get ready</h2>${up.length?`<ol>${up.map(({i,o,by})=>`<li>${bd(o.m)}<b>${esc(nm(S.D[i],o.a))} <i>vs</i> ${esc(nm(S.D[i],o.b))}</b>${by?`<em>after ${by}</em>`:'<em>next</em>'}</li>`).join('')}</ol>`:`<p class="emp">${S.D.every(d=>d.phase=='reg')?'Matches appear here after the groups are drawn.':'The next matches appear here as scores come in.'}</p>`}`}</div>
  <div id="tvp">${P[tvOn]||''}</div>${k?`<div class="qt">${qr(linkUrl('watch',k))}<p>Scan for live scores</p></div>`:''}</div>`;
- if(had)$('tv').querySelector('button').focus()}
+ if(had)$('tv').querySelector('[data-a=tvx]').focus()}
 setInterval(()=>{if(!V.tv||!S||$('tv').hidden)return;const P=tvPages(),i=tvTurn(P.length);if(i!=tvOn&&$('tvp')){tvOn=i;$('tvp').innerHTML=P[i]||''}},1000);
 /* ---- "Me" on the players' link: pick your name, then see your court, your next opponent and your results.
    The name stays on this phone. A player is found by name, so one name covers every division they play in */
@@ -806,8 +873,10 @@ const nb=s=>s.split(' ').map(w=>`<span class="nb">${esc(w)}</span>`).join(' ');
 const pair=t=>`<span class="avp">${t.av.map(a=>fig(a)).join('')}</span>`;
 function courts(){const q=picks(S.courts-S.live.length);return Array.from({length:S.courts},(_,k)=>{const n=k+1,l=S.live.find(l=>l.court==n);
  if(l){const d=S.D[l.div],o=calc(d)[l.id];const k=simKey(l),T={play:'Playing',pause:'Paused',stop:'Stopped'}[l.st],bt=(a,t,i,c='')=>`<button class="${c}" data-a="${a}" data-v="${o.id}" data-d="${l.div}">${i?`<svg viewBox="0 0 16 16" aria-hidden="true">${i}</svg>`:''}${t}</button>`,IP='<path d="M3 2h4v12H3zM9 2h4v12H9z"/>',IS='<path d="M2.500 2.500h11v11h-11z"/>',IG='<path d="M4 2l10 6-10 6z"/>';
-  return`<div><div class="ct lv ${l.st}"><div class="s"></div><div class="k"></div><div class="k"></div><div class="s"></div><i class="bn"></i><i class="bn r"></i><canvas data-sim="${k}" role="img" aria-label="${esc(nm(d,o.a))} and ${esc(nm(d,o.b))} on Court ${n}, seen from above"></canvas>${l.st=='pause'?'<div class="ov"><b>Paused</b></div>':l.st=='stop'?'<div class="ov"><b>Match over</b></div>':intro(l)?`<div class="vs" style="--d:${l.at-Date.now()}ms"><b>${nb(nm(d,o.a))}</b><i>VS</i><b>${nb(nm(d,o.b))}</b></div>`:''}</div><div class="cap row sp"><div><b>${esc(nm(d,o.a))} vs ${esc(nm(d,o.b))}</b><small>Court ${n}, ${CAT[d.cat]} ${bd(o.m)} to ${target(d,o.m)}</small></div><span class="tag ${l.st}">${T} <span data-clock="${k}">${clock(l)}</span></span></div><div class="ctl">${l.st=='play'?bt('pause','Pause',IP)+bt('halt','Stop',IS):l.st=='pause'?bt('resume','Resume',IG,'pri')+bt('halt','Stop',IS):bt('resume','Resume',IG)+bt('score','Enter score','','pri')}${ptBtn(l,o)}</div></div>`}
- const pk=q.shift(),o=pk?.o,d=S.D[pk?pk.i:V.div];return`<div><div class="ct off"><div class="s${o?' nmx':''}">${o?`<span>${nb(nm(d,o.a))}</span>`:''}</div><div class="k"></div><div class="k"></div><div class="s${o?' nmx':''}">${o?`<span>${nb(nm(d,o.b))}</span>`:''}</div>${o?`<div class="c"><button data-a="start" data-v="${o.id}" data-d="${pk.i}" data-c="${n}">Start ${o.m.label}</button></div>`:''}<i class="bn"></i><i class="bn r"></i>${o?`<canvas data-sim="n:${pk.i}:${o.id}" aria-hidden="true"></canvas>`:''}</div><div class="cap row"><div><b>Court ${n}</b><small>${o?`Next up: ${CAT[d.cat]} ${bd(o.m)} to ${target(d,o.m)}`:'Open'}</small></div></div></div>`}).join('')}
+  return`<div><div class="ct lv ${l.st}${iso?' iso':''}">${iso?'':'<div class="s"></div><div class="k"></div><div class="k"></div><div class="s"></div><i class="bn"></i><i class="bn r"></i>'}<canvas data-sim="${k}"${iso?` data-iso="${l.st}"`:''} role="img" aria-label="${esc(nm(d,o.a))} and ${esc(nm(d,o.b))} on Court ${n}, seen from ${iso?'a corner':'above'}"></canvas>${l.st=='pause'?'<div class="ov"><b>Paused</b></div>':l.st=='stop'?'<div class="ov"><b>Match over</b></div>':intro(l)?`<div class="vs" style="--d:${l.at-Date.now()}ms"><b>${nb(nm(d,o.a))}</b><i>VS</i><b>${nb(nm(d,o.b))}</b></div>`:''}</div><div class="cap row sp"><div><b>${esc(nm(d,o.a))} vs ${esc(nm(d,o.b))}</b><small>Court ${n}, ${CAT[d.cat]} ${bd(o.m)} to ${target(d,o.m)}</small></div><span class="tag ${l.st}">${T} <span data-clock="${k}">${clock(l)}</span></span></div><div class="ctl">${l.st=='play'?bt('pause','Pause',IP)+bt('halt','Stop',IS):l.st=='pause'?bt('resume','Resume',IG,'pri')+bt('halt','Stop',IS):bt('resume','Resume',IG)+bt('score','Enter score','','pri')}${ptBtn(l,o)}</div></div>`}
+ const pk=q.shift(),o=pk?.o,d=S.D[pk?pk.i:V.div],go=o?`<div class="c"><button data-a="start" data-v="${o.id}" data-d="${pk.i}" data-c="${n}">Start ${o.m.label}</button></div>`:'';
+ if(iso)return`<div><div class="ct off iso"><canvas ${o?`data-sim="n:${pk.i}:${o.id}" data-iso="off"`:'data-empty'} aria-hidden="true"></canvas>${go}</div><div class="cap row"><div>${o?`<b>${esc(nm(d,o.a))} vs ${esc(nm(d,o.b))}</b><small>Court ${n}, next up: ${CAT[d.cat]} ${bd(o.m)} to ${target(d,o.m)}</small>`:`<b>Court ${n}</b><small>Open</small>`}</div></div></div>`;
+ return`<div><div class="ct off"><div class="s${o?' nmx':''}">${o?`<span>${nb(nm(d,o.a))}</span>`:''}</div><div class="k"></div><div class="k"></div><div class="s${o?' nmx':''}">${o?`<span>${nb(nm(d,o.b))}</span>`:''}</div>${go}<i class="bn"></i><i class="bn r"></i>${o?`<canvas data-sim="n:${pk.i}:${o.id}" aria-hidden="true"></canvas>`:''}</div><div class="cap row"><div><b>Court ${n}</b><small>${o?`Next up: ${CAT[d.cat]} ${bd(o.m)} to ${target(d,o.m)}`:'Open'}</small></div></div></div>`}).join('')}
 /* on the organizer's phone every court is a short strip, so they all fit on one screen. Yellow marks what needs a tap */
 const small=()=>!LINK&&innerWidth<=640;
 function strips(){const q=picks(S.courts-S.live.length),many=S.D.length>1;return Array.from({length:S.courts},(_,k)=>{const n=k+1,l=S.live.find(l=>l.court==n),pk=l?null:q.shift(),i=l?l.div:pk?pk.i:-1,d=S.D[i],o=l?calc(d)[l.id]:pk?.o;
@@ -816,7 +885,7 @@ function strips(){const q=picks(S.courts-S.live.length),many=S.D.length>1;return
  return`<section class="cc ${l?l.st:'off'}" aria-label="Court ${n}"><div class="cs">${half('a')}<i></i><i class="net"></i><i></i>${half('b')}</div><div class="row sp"><div class="cn"><h3>Court ${n}</h3><small>${o?`${bd(o.m)} ${many?CAT[d.cat]+' ':''}to ${target(d,o.m)}${l?`, ${{play:'playing',pause:'paused',stop:'over'}[l.st]} <span data-clock="${simKey(l)}">${clock(l)}</span>`:', up next'}`:'Open'}</small></div><div class="row">${!o?'':l?(l.st=='play'?ic('pause','Pause','M3 2h4v12H3zM9 2h4v12H9z'):ic('resume','Resume','M4 2l10 6-10 6z'))+bt('score','Enter score',l.st=='stop'?'pri':''):bt('start','Start match','pri',` data-c="${n}"`)}</div></div></section>`}).join('')}
 /* the header on a phone: how far the division is */
 const bar=(d,c)=>{const n=d.phase=='groups'?d.gm.length:0,k=n&&d.gm.filter(m=>c[m.id].st=='done').length;return`<p>${esc(status(d))}</p>${n?`<div class="pg" aria-hidden="true">${n>24?`<i class="on" style="flex:${k}"></i><i style="flex:${n-k}"></i>`:Array.from({length:n},(_,i)=>`<i${i<k?' class="on"':''}></i>`).join('')}</div>`:''}`};
-const courtBand=()=>small()?`<div class="band ccs"><div class="wrap">${strips()}</div></div>`:`<div class="band" style="--n:${Math.min(S.courts,innerWidth>1000?3:2)}"><div class="wrap"><div class="row sp hd"><h2>${S.courts} ${S.courts==1?'court':'courts'}</h2><div class="row cnt"><button data-a="courts" data-v="-1" aria-label="Remove a court">−</button><button data-a="courts" data-v="1" aria-label="Add a court">+</button></div></div><div class="cts">${courts()}</div></div></div>`;
+const courtBand=()=>small()&&!iso?`<div class="band ccs"><div class="wrap">${strips()}</div></div>`:`<div class="band" style="--n:${Math.min(S.courts,innerWidth>1000?3:2)}"><div class="wrap"><div class="row sp hd"><h2>${S.courts} ${S.courts==1?'court':'courts'}</h2><div class="row">${isoSeg()}<div class="row cnt"><button data-a="courts" data-v="-1" aria-label="Remove a court">−</button><button data-a="courts" data-v="1" aria-label="Add a court">+</button></div></div></div><div class="cts">${courts()}</div></div></div>`;
 const champ=(d,c)=>c.champ?`<div class="champ"><div class="wrap"><p>${CAT[d.cat]} champion</p><h2>${esc(nm(d,c.champ))}</h2>${LINK?'':'<button data-a="poster">Make a poster</button>'}</div></div>`:'';
 const ob=(d,id)=>bd(d.ms.find(m=>m.id==id));
 function card(d,o,st=''){const lv=liveOf(V.div,o.id),known=o.a||o.b;
@@ -899,7 +968,7 @@ function openDlg(focus){const e=$('dlg'),d=S&&!V.home?D():null,c=d&&calc(d),hd=(
   +opt('a','Edit figurines','Set gender or pick a new look',edit(t),dlg.o=='a'))}
  if(dlg.k=='reg')h=hd(single(d)?'Register a player':'Register a team',lbl(d))+(dlg.e?`<p class="err" role="alert">${esc(dlg.e)}</p>`:'')+dlg.p.map((_,i)=>pform(i,dlg.p.length>1?`Player ${i+1} name`:'Player name')).join('')+(dlg.p.length>1?`<label for="tnm" style="margin-top:16px">Team name (optional)<input id="tnm" autocomplete="off" value="${esc(dlg.tn)}"></label>`:'')+`<button class="go full" data-a="regs">Register</button><button class="full" style="margin-top:8px" data-a="regm">Register and add another</button>`;
  if(dlg.k=='ask')h=hd(dlg.title,'You can undo this afterwards.')+(dlg.items.length?`<ul>${dlg.items.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p style="margin-bottom:16px">No other match changes right now.</p>')+`<div class="row"><button class="go" data-a="go">${esc(dlg.yes)}</button><button data-a="x">Cancel</button></div>`;
- if(d&&isOpen(d))h+=openDlgs(hd,d);if(dlg.k=='more'){const n=S.courts,busy=S.live.some(l=>l.court==n);h=hd('More',ses().name)+opt2(n+(n==1?' court':' courts'),busy&&n>1?`Finish the match on Court ${n} to remove it`:'As many as you have free',`<div class="row"><button data-a="courts" data-v="-1" aria-label="Remove a court"${n<2||busy?' disabled':''}>−</button><button data-a="courts" data-v="1" aria-label="Add a court"${n>7?' disabled':''}>+</button></div>`)+opt2('Share live scores','Links for players and for a scorer','<button data-a="share">Share</button>')+opt2('TV display','All courts on a big screen','<button data-a="tv">Open</button>')}
+ if(d&&isOpen(d))h+=openDlgs(hd,d);if(dlg.k=='more'){const n=S.courts,busy=S.live.some(l=>l.court==n);h=hd('More',ses().name)+opt2(n+(n==1?' court':' courts'),busy&&n>1?`Finish the match on Court ${n} to remove it`:'As many as you have free',`<div class="row"><button data-a="courts" data-v="-1" aria-label="Remove a court"${n<2||busy?' disabled':''}>−</button><button data-a="courts" data-v="1" aria-label="Add a court"${n>7?' disabled':''}>+</button></div>`)+opt2('Court view','On this device',isoSeg())+opt2('Share live scores','Links for players and for a scorer','<button data-a="share">Share</button>')+opt2('TV display','All courts on a big screen','<button data-a="tv">Open</button>')}
  h+=homeDlg(hd)+cloudDlg(hd)+shareDlg(hd)+posterDlg(hd);
  e.innerHTML=h;trim();if(!e.open)e.showModal();wake();if(focus)$(focus)?.focus()}
 function render(){if(S)S.D.forEach((d,i)=>plan(i));if(V.pt&&!(S&&liveOf(V.div,V.pt))){V.pt=null;if(S)toast('This match is no longer on a court.',false)}save();remember();document.body.classList.toggle('home',V.home);document.body.classList.toggle('gate',gated());pad();if(gated()){$('tv').hidden=true;document.body.style.overflow='';$('nm').textContent='Pickleball Tournaments';$('app').innerHTML=loginView();return}if(V.home){$('tv').hidden=true;document.body.style.overflow='';$('nm').textContent='Pickleball Tournaments';$('app').innerHTML=LINK?linkHome():homeView();foot();trim();wake();return}

@@ -74,11 +74,11 @@ let raf=0,last=0;const calm=matchMedia('(prefers-reduced-motion:reduce)');
 /* the "VS" cover in a match's first seconds. Only its animation takes it away again, so leave it out when that can't run on time:
    animations are off on this device, or the match was started on a device whose clock is ahead of this one */
 const intro=l=>{const t=Date.now()-l.at;return!l.el&&!calm.matches&&t>=0&&t<2300};
-function paint(dt){const done=new Set();document.querySelectorAll('canvas[data-sim]').forEach(e=>{const s=simOf(e.dataset.sim);if(!s)return;if(dt&&!done.has(s)){done.add(s);seated(s)?wait(s,dt):tick(s,dt)}draw(e,s)});
+function paint(dt){const done=new Set();document.querySelectorAll('canvas[data-sim]').forEach(e=>{const s=simOf(e.dataset.sim);if(!s)return;if(dt&&!done.has(s)){done.add(s);seated(s)?wait(s,dt):tick(s,dt)}e.dataset.iso?isoDraw(e,s,e.dataset.iso):draw(e,s)});
  document.querySelectorAll('canvas[data-live]').forEach(e=>one(e,dt));
  document.querySelectorAll('[data-clock]').forEach(e=>{const[i,id]=e.dataset.clock.split(':'),l=liveOf(+i,id);if(!l)return;const t=clock(l);if(e.textContent!=t)e.textContent=t})}
 function loop(t){const dt=Math.min(.05,(t-last)/1000);last=t;paint(dt);raf=document.querySelector('canvas[data-sim],canvas[data-live],[data-clock]')?requestAnimationFrame(loop):0}
-function wake(){const use=new Set([...(S?.live||[]).map(simKey),...[...document.querySelectorAll('canvas[data-sim]')].map(e=>e.dataset.sim)]);for(const k of sims.keys())if(!use.has(k))sims.delete(k);figs();paint(0);if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
+function wake(){const use=new Set([...(S?.live||[]).map(simKey),...[...document.querySelectorAll('canvas[data-sim]')].map(e=>e.dataset.sim)]);for(const k of sims.keys())if(!use.has(k))sims.delete(k);figs();isoEmpty();paint(0);if(!raf){last=performance.now();raf=requestAnimationFrame(loop)}}
 /* small figurines in lists and forms */
 const NONE={sk:'#c9d1de',hc:'#a9b3c4',sh:'#b8c1d0',pd:'#c9d1de',hr:'crew',x:''};
 const fig=(a,c='',live)=>`<canvas class="fg ${c}${a?'':' no'}" ${live?'data-live':'data-fig'}="${a?a.g+','+a.s:''}" aria-hidden="true"></canvas>`;

@@ -20,14 +20,14 @@ async function tvKey(){if(LINK||!cloudOn||!who)return;const id=V.sid;try{const r
 const tvLink=()=>LINK?LINK[1]=='watch'&&role()=='view'?LINK[2]:'':tvShare?.id==V.sid?tvShare.key:'';
 function tvCourts(){return Array.from({length:S.courts},(_,k)=>{const n=k+1,l=S.live.find(l=>l.court==n),d=l&&S.D[l.div],o=l&&calc(d)[l.id],key=l&&simKey(l);
  const lines='<div class="s"></div><div class="k"></div><div class="k"></div><div class="s"></div><i class="bn"></i><i class="bn r"></i>';
- return l?`<section class="tc"><div class="ct lv ${l.st}">${lines}<canvas data-sim="${key}" aria-hidden="true"></canvas>${l.st=='play'?'':`<div class="ov"><b>${l.st=='pause'?'Paused':'Match over'}</b></div>`}</div><div class="in"><p>Court ${n}, ${o.m.label}${S.D.length>1?' '+CAT[d.cat]:''}</p><span class="tag ${l.st}" data-clock="${key}">${clock(l)}</span>${[o.a,o.b].map(t=>`<b${nm(d,t).length>20?' class="lg"':''}>${esc(nm(d,t))}</b>`).join('')}</div></section>`
- :`<section class="tc"><div class="ct off">${lines}</div><div class="in"><p>Court ${n}</p><b>Open</b></div></section>`}).join('')}
+ return l?`<section class="tc"><div class="ct lv ${l.st}${iso?' iso':''}">${iso?'':lines}<canvas data-sim="${key}"${iso?` data-iso="${l.st}"`:''} aria-hidden="true"></canvas>${l.st=='play'?'':`<div class="ov"><b>${l.st=='pause'?'Paused':'Match over'}</b></div>`}</div><div class="in"><p>Court ${n}, ${o.m.label}${S.D.length>1?' '+CAT[d.cat]:''}</p><span class="tag ${l.st}" data-clock="${key}">${clock(l)}</span>${[o.a,o.b].map(t=>`<b${nm(d,t).length>20?' class="lg"':''}>${esc(nm(d,t))}</b>`).join('')}</div></section>`
+ :`<section class="tc"><div class="ct off${iso?' iso':''}">${iso?'<canvas data-empty></canvas>':lines}</div><div class="in"><p>Court ${n}</p><b>Open</b></div></section>`}).join('')}
 function tvView(){const n=S.courts,cols=n<5?n:n<7?3:4,two=n>4,up=upcoming(3),P=tvPages(),k=tvLink(),d=S.D[0],c=calc(d),won=S.D.length==1&&c.champ;tvOn=tvTurn(P.length);
  const sub=S.D.length>1?S.D.map(d=>CAT[d.cat]).filter((x,i,a)=>a.indexOf(x)==i).join(', '):CAT[d.cat]+({groups:', round robin',bracket:', double elimination'}[d.phase]||'');
  const had=document.activeElement?.closest?.('#tv')!=null;
- $('tv').innerHTML=`<header class="row sp"><div><h1>${esc(ses().name)}</h1><p>${sub}</p></div><button data-a="tvx">Close display</button></header>
+ $('tv').innerHTML=`<header class="row sp"><div><h1>${esc(ses().name)}</h1><p>${sub}</p></div><div class="row">${isoSeg()}<button data-a="tvx">Close display</button></div></header>
  <div class="tcs${two?' r2':n==4?' n4':''}" style="--n:${cols};--w:${two?13.8:n==1?36:n==2?35:40}">${tvCourts()}</div>
  <div class="tp"><div>${won?`<h2>Champion</h2><p class="won">${esc(nm(d,won))}</p>`:`<h2>Get ready</h2>${up.length?`<ol>${up.map(({i,o,by})=>`<li>${bd(o.m)}<b>${esc(nm(S.D[i],o.a))} <i>vs</i> ${esc(nm(S.D[i],o.b))}</b>${by?`<em>after ${by}</em>`:'<em>next</em>'}</li>`).join('')}</ol>`:`<p class="emp">${S.D.every(d=>d.phase=='reg')?'Matches appear here after the groups are drawn.':'The next matches appear here as scores come in.'}</p>`}`}</div>
  <div id="tvp">${P[tvOn]||''}</div>${k?`<div class="qt">${qr(linkUrl('watch',k))}<p>Scan for live scores</p></div>`:''}</div>`;
- if(had)$('tv').querySelector('button').focus()}
+ if(had)$('tv').querySelector('[data-a=tvx]').focus()}
 setInterval(()=>{if(!V.tv||!S||$('tv').hidden)return;const P=tvPages(),i=tvTurn(P.length);if(i!=tvOn&&$('tvp')){tvOn=i;$('tvp').innerHTML=P[i]||''}},1000);

@@ -21,6 +21,8 @@ Courts have start, pause, stop and a match clock. A score takes two taps. Teams 
 
 On the organizer's phone every court is a short strip, so three fit on one screen. Yellow buttons are the ones waiting for you. The number of courts, **Share** and the TV display are under **⋯**.
 
+**From above / Isometric** above the courts changes how they are drawn, in tournaments, open play and on the TV display. On the organizer's phone it is under **⋯**. Each device remembers its own choice.
+
 ## TV display
 
 **TV display** shows every court, the next three matches with what they are waiting for, and the standings of one group at a time (the latest results once the bracket starts). In open play it shows the ranking, up to the best 18, in turn with the latest results. If sharing is on, it also shows a QR code for the players' link. It fits a TV or laptop screen without scrolling.
@@ -89,6 +91,7 @@ Edit the files in `src/`, then run `python build.py`.
 | `src/core.js` | Groups, bracket, results, saving |
 | `src/looks.js` | How each figurine looks |
 | `src/rally.js` | Bird's-eye animation, confetti |
+| `src/iso.js` | The isometric court view |
 | `src/open.js` | Open play: the rotation and its screens |
 | `src/cloud.js` | Login, saving online, combining changes from two devices |
 | `src/link.js` | Share links for players and scorers, QR code |
