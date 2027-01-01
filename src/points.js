@@ -19,17 +19,17 @@ const ptBtn=(l,o)=>{if(!scorer())return'';const h=ptGet(l.div,o),x=h[h.length-1]
 const ptNow=()=>{const d=D(),o=calc(d)[V.pt],h=ptGet(V.div,o),x=h[h.length-1];return{d,o,h,x,won:x&&ptWon(x,target(d,o.m),d.cfg.w)}};
 const ptDo=(act,v)=>{const{o,h}=ptNow();ptPut(V.div,o,ptStep(h,act,v));save();pad()};
 
-let padHtml='';
-function pad(){const e=$('pad'),on=!V.home&&!gated()&&!!V.pt;e.hidden=!on;document.body.classList.toggle('pt',on);if(!on){e.innerHTML=padHtml='';return}
+let padKey='';
+function pad(){const e=$('pad'),on=!V.home&&!gated()&&!!V.pt;e.hidden=!on;document.body.classList.toggle('pt',on);if(!on){e.innerHTML=padKey='';return}
  const{d,o,x,won}=ptNow(),two=!single(d),l=liveOf(V.div,o.id),go=x&&!won,mp=ptMatch(x,target(d,o.m),d.cfg.w),serve=x&&(two?x[3]==1?'First serve':'Second serve':'Serving');
  const side=(s,i)=>{const n=esc(nm(d,o[s])),me=x?.[2]==s;
-  return x?`<button class="sd${me&&!won?' on':''}${me&&mp?' mp':''}${won==s?' won':''}" data-a="ptadd" aria-label="${n}, ${x[i]}${me&&go?`, ${serve}${mp?', match point':''}. Add a point`:''}"${me&&go?'':' disabled'}><span>${me&&go?serveBall(x,two):''}${n}</span><strong>${x[i]}</strong><em>${won==s?'Winner':me&&go?(mp?'<b>Match point</b>':'')+serve:''}</em></button>`
+  return x?`<button class="sd${me&&!won?' on':''}${me&&mp?' mp':''}${won==s?' won':''}" data-a="ptadd" aria-label="${n}, ${x[i]}${me&&go?`, ${serve}${mp?', match point':''}. Add a point`:''}"${me&&go?'':' disabled'}><span>${me&&go?serveBall(x,two):''}${n}</span>${flip('p'+ptId(V.div,o.id)+s,x[i])}<em>${won==s?'Winner':me&&go?(mp?'<b>Match point</b>':'')+serve:''}</em></button>`
   :`<button class="sd" data-a="ptfirst" data-v="${s}"><span>${n}</span><em>Serves first</em></button>`};
- const html=`<header><button data-a="ptx">Back</button><p>Court ${l.court}, ${o.m.label} to ${target(d,o.m)}</p><button data-a="ptundo"${x?'':' disabled'}>Undo</button></header>
+ const key=J([V.pt,l.court,nm(d,o.a),nm(d,o.b),x]);if(key==padKey)return;padKey=key; // drawing the same again would swallow a tap that is under way
+ e.innerHTML=`<header><button data-a="ptx">Back</button><p>Court ${l.court}, ${o.m.label} to ${target(d,o.m)}</p><button data-a="ptundo"${x?'':' disabled'}>Undo</button></header>
  <div class="sds">${side('a',0)}${side('b',1)}</div><div class="pc">${!x?'<p>Who serves first? Tap the team.</p>'
  :won?`<p>${esc(nm(d,o[won]))} wins</p><button class="big" data-a="ptsave">Send ${Math.max(x[0],x[1])}–${Math.min(x[0],x[1])} to the organizer</button>`
- :`<p>Score call <b>${x[2]=='a'?`${x[0]}–${x[1]}`:`${x[1]}–${x[0]}`}${two?'–'+x[3]:''}</b></p><button class="big${two&&x[3]==1?' sv2':''}" data-a="ptlost">${two&&x[3]==1?'Second serve':'Side out'}</button>`}</div>`;
- if(html!=padHtml)e.innerHTML=padHtml=html} // drawing the same again would swallow a tap that is under way
+ :`<p>Score call <b>${x[2]=='a'?`${x[0]}–${x[1]}`:`${x[1]}–${x[0]}`}${two?'–'+x[3]:''}</b></p><button class="big${two&&x[3]==1?' sv2':''}" data-a="ptlost">${two&&x[3]==1?'Second serve':'Side out'}</button>`}</div>`}
 Object.assign(A,{
  pts(id,di){V.div=+di;V.pt=id;render()},ptx(){V.pt=null;render()},
  ptfirst(s){ptDo('first',s)},ptadd(){if(!ptNow().won)ptDo('point')},ptlost(){ptDo('lost',!single(D()))},ptundo(){ptDo('undo')},

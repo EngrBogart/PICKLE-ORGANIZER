@@ -23,6 +23,10 @@ On the organizer's phone every court is a short strip, so three fit on one scree
 
 **From above / Isometric** above the courts changes how they are drawn, in tournaments, open play and on the TV display. On the organizer's phone it is under **⋯**. Each device remembers its own choice. The home and sign-in pages always show the isometric court.
 
+When a match ends, its court shows the winner and the score for a few seconds on the TV display, the links and the organizer's other devices. The device that saved the score shows it full screen. Devices set to reduce motion show the winner without the animation.
+
+The small circles with initials, in the lists of who plays next and on the isometric court, have the color of the player's shirt.
+
 ## Court colors
 
 The outline of a court is green when it is free, amber when a match is on it, and red at match point. Red needs a scorer who keeps score point by point.
@@ -99,6 +103,7 @@ Edit the files in `src/`, then run `python build.py`.
 | `src/core.js` | Groups, bracket, results, saving |
 | `src/looks.js` | How each figurine looks |
 | `src/rally.js` | Bird's-eye animation, confetti |
+| `src/flair.js` | Score cards that flip, the winner shown on a court, badges with initials |
 | `src/iso.js` | The isometric court view |
 | `src/open.js` | Open play: the rotation and its screens |
 | `src/cloud.js` | Login, saving online, combining changes from two devices |

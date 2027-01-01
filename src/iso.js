@@ -32,7 +32,9 @@ function isoDraw(cv,s,st){const w=cv.clientWidth,H=cv.clientHeight;if(!w)return;
  for(const f of s.fx){const[x,y]=isoAt(f.x,f.y,2.800);g.globalAlpha=1-f.t;g.strokeStyle='#f4ff8a';g.lineWidth=.35;g.beginPath();g.arc(x,y,.8+f.t*3,0,7);g.stroke()}g.globalAlpha=1;
  /* names under the feet, in screen pixels so they stay readable */
  const m=g.getTransform();g.setTransform(1,0,0,1,0,0);g.textAlign='center';g.textBaseline='middle';const fs=Math.max((w<280?10:12)*r,1.700*u);g.font=`650 ${fs}px "Archivo Variable",sans-serif`;
- for(const p of s.P){const[a,c]=isoAt(p.x,p.y),tw=g.measureText(p.n).width+8*r,x=clamp(m.e+a*u,tw/2,cv.width-tw/2),y=clamp(m.f+(c+1.100)*u+fs*.7,0,cv.height-fs*.65);g.fillStyle='#14213ae0';g.beginPath();g.roundRect(x-tw/2,y-fs*.62,tw,fs*1.240,fs*.3);g.fill();g.fillStyle='#fff';g.fillText(p.n,x,y+fs*.05)}}
+ for(const p of s.P){const[a,c]=isoAt(p.x,p.y),R=fs*.8,tw=g.measureText(p.n).width+6*r+R*2,x=clamp(m.e+a*u,tw/2,cv.width-tw/2),y=clamp(m.f+(c+1.100)*u+fs*.7,0,cv.height-fs*.65);g.fillStyle='#14213ae0';g.beginPath();g.roundRect(x-tw/2,y-fs*.62,tw,fs*1.240,fs*.3);g.fill();g.fillStyle='#fff';g.fillText(p.n,x+R-r,y+fs*.05);
+  /* the badge with initials, in front of the name */
+  const bx=x-tw/2+R*.9;g.fillStyle=p.L.sh;g.strokeStyle='#fff';g.lineWidth=1.200*r;g.beginPath();g.arc(bx,y,R,0,7);g.fill();g.stroke();g.save();g.font=`800 ${fs*.78}px "Archivo Variable",sans-serif`;g.fillStyle=badgeInk(p.L.sh);g.fillText(initials(p.n),bx,y+fs*.05);g.restore()}}
 /* one standing (or seated) player. Every part is placed in feet, forward and to the right of where the player looks, then drawn back to front */
 function isoMan(g,p){const L=p.L,k=1.250,c=Math.cos(p.a),n=Math.sin(p.a),[X,Y]=isoAt(p.x,p.y),at=(f,r,z)=>{const x=(f*c-r*n)*k,y=(f*n+r*c)*k;return[X+x-y,Y+(x+y)/2-z*k*UP,x+y]};
  const sit=clamp((-1.800-p.y)/1.200,0,1),st=Math.sin(p.ph)*.8*p.mv,sw=Math.sin(p.sw*Math.PI),tap=p.up*Math.max(0,Math.sin(p.tm*7))*.2,hip=2-.7*sit,sh=hip+1.750,Q=[];
