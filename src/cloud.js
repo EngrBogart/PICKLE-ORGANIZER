@@ -24,7 +24,7 @@ async function call(path,{method='GET',body,token,head}={}){let r;
  return{ok:r.ok,status:r.status,j}}
 const inPage={};
 const lock=(n,f)=>navigator.locks?navigator.locks.request(KEY+n,f):inPage[n]=(inPage[n]||Promise.resolve()).catch(()=>{}).then(f);
-const keep=(j,old)=>{who={at:j.access_token,rt:j.refresh_token,exp:Date.now()+j.expires_in*1000,id:j.user?.id||old?.id,email:j.user?.email||old?.email};put(AKEY,who)};
+const keep=(j,old)=>{who={at:j.access_token,rt:j.refresh_token,exp:Date.now()+j.expires_in*1000,id:j.user?.id||old?.id,email:j.user?.email||old?.email};put(AKEY,who);skinFrom(j.user)};
 /* the login ended on the server: ask to sign in again, and keep what this browser saved */
 function expire(msg){who=null;try{put(AKEY,null)}catch(e){}lg.e=msg;close();render()}
 const token=(fresh)=>lock('-token',async()=>{who=get(AKEY,null);if(!who)throw err('out');if(!fresh&&who.exp-Date.now()>60000)return who.at;
@@ -70,7 +70,7 @@ const changed=()=>{dirty=true;soon()}; // called by save()
 function sync(){if(!signed())return Promise.resolve();if(syncing)return again=true,syncing;clearTimeout(timer);again=false;
  return syncing=lock('-sync',LINK?linkRound:round).then(()=>{net='ok';onlineAt=Date.now()},e=>{if(!e.kind)console.error(e);net=e.kind||'refused'}).finally(()=>{syncing=null;if(signed())V.home&&LINK?render():foot();if(again)soon(1500);else if(dirty||!document.hidden)soon(LINK&&!scorer()?10000:5000)}) // look for other devices' changes while the page is showing
 }
-async function round(){adopt();const meta=get(MKEY,{}),has=id=>DB.list.some(s=>s.id==id),gone=()=>get(XKEY,[]);
+async function round(){await skinSync();adopt();const meta=get(MKEY,{}),has=id=>DB.list.some(s=>s.id==id),gone=()=>get(XKEY,[]);
  for(const id in meta)if(!has(id)&&!gone().includes(id))delete meta[id]; // lost here without being deleted: fetch it again
  const rows=good(await rest('tournaments?select=id,version,deleted,owner'));
  if(!rows.length&&!await organizer()){expire('This account is not on the organizer list.');throw err('out')}
@@ -134,17 +134,17 @@ async function signIn(email,pw){lg={email,e:'',busy:true};render();
    Changes that were not online yet are set aside until that person signs in here again */
 function own(id){const was=get(UKEY,null),ls=localStorage;if(was!=id&&(was||ls.getItem(KEY+':'+id))){const hold=was&&unsent().length>0;
   for(const k of[KEY,MKEY,XKEY]){const j=ls.getItem(k),mine=ls.getItem(k+':'+id);if(hold&&j)ls.setItem(k+':'+was,j);if(mine)ls.setItem(k,mine);else ls.removeItem(k);ls.removeItem(k+':'+id)}
-  put(CKEY,null);crew={n:{},o:{}};S=null;past=[];V={...V,home:true,sid:null,tv:false};sims.clear();
+  put(CKEY,null);put(TKEY,null);skinOn();crew={n:{},o:{}};S=null;past=[];V={...V,home:true,sid:null,tv:false};sims.clear();
   const j=ls.getItem(KEY);DB=j?JSON.parse(j):{v:1,list:[]};lastJson=j||J(DB)}
  put(UKEY,id)}
 if(who&&!LINK&&!get(UKEY,null))try{put(UKEY,who.id)}catch(e){}
 /* signing out also clears this browser, so the next person on the device can't see the tournaments */
-function wipe(){ptWipe();crew={n:{},o:{}};clearTimeout(timer);who=null;net='';lg={email:'',e:'',busy:false};DB={v:1,list:[]};lastJson=J(DB);S=null;past=[];V={...V,home:true,sid:null,tv:false};sims.clear();try{sessionStorage.removeItem(KEY+'-view')}catch(e){}close();$('toast').hidden=true;render()}
+function wipe(){ptWipe();skinOn();crew={n:{},o:{}};clearTimeout(timer);who=null;net='';lg={email:'',e:'',busy:false};DB={v:1,list:[]};lastJson=J(DB);S=null;past=[];V={...V,home:true,sid:null,tv:false};sims.clear();try{sessionStorage.removeItem(KEY+'-view')}catch(e){}close();$('toast').hidden=true;render()}
 const unsent=()=>{const m=get(MKEY,{});return DB.list.filter(s=>m[s.id]?.base!=J(s))};
 Object.assign(A,{
  acct(){dlg={k:'acct',pw:'',e:'',ok:''};openDlg()},
  async signout(){const d=dlg;if(!d.sure){d.busy=true;openDlg();await sync();if(dlg!=d)return;d.busy=false;d.left=unsent().map(s=>s.name);if(d.left.length){d.sure=true;return openDlg()}}
-  const at=who?.at;for(const k of[KEY,MKEY,XKEY,CKEY,UKEY,AKEY])try{put(k,null)}catch(e){}wipe();if(at)call('/auth/v1/logout?scope=local',{method:'POST',token:at}).catch(()=>{})},
+  const at=who?.at;for(const k of[KEY,MKEY,XKEY,CKEY,UKEY,TKEY,AKEY])try{put(k,null)}catch(e){}wipe();if(at)call('/auth/v1/logout?scope=local',{method:'POST',token:at}).catch(()=>{})},
  async newpw(){const d=dlg;d.ok='';d.e=d.pw.length<8?'Use at least 8 characters.':'';if(d.e||d.busy)return openDlg('npw');d.busy=true;openDlg();
   try{const r=await call('/auth/v1/user',{method:'PUT',token:await token(),body:J({password:d.pw})});if(r.ok){d.ok='Password changed.';d.pw=''}else d.e=r.j?.error_code=='same_password'?'That is already your password.':r.j?.error_code=='weak_password'?'Choose a stronger password.':r.j?.error_code=='reauthentication_needed'?'Sign out, sign in again, then change it.':'The password was not changed. Try again.'}catch(e){d.e='Can’t reach the login service. Check your internet and try again.'}
   d.busy=false;if(dlg==d)openDlg()}
@@ -154,7 +154,7 @@ const loginView=()=>`<div class="band hero"><div class="wrap"><div><h2>Organizer
 const netText=()=>{const t=n=>new Date(n).toLocaleTimeString('en',{hour:'numeric',minute:'2-digit'});return net=='offline'?'Saved in this browser. There is no connection, so it will be saved online later.':net&&net!='ok'?'<b class="neg">Saved in this browser, but saving online isn’t working right now. The app keeps trying.</b>':dirty||!onlineAt?'Saved in this browser. Saving online…':`Saved online at ${t(onlineAt)}.`};
 function cloudDlg(hd){if(dlg.k!='acct')return'';
  if(dlg.sure)return hd('Sign out now?','Some changes are not online yet')+`<p>Signing out clears this browser. These sessions would lose their latest changes:</p><ul>${dlg.left.map(n=>`<li>${esc(n)}</li>`).join('')}</ul><div class="row"><button class="bad" data-a="signout">Sign out anyway</button><button data-a="x">Stay signed in</button></div>`;
- return hd('Account',nameOf(who?.email))+(dlg.e?`<p class="err" role="alert">${esc(dlg.e)}</p>`:'')+(dlg.ok?`<p role="status" class="pos">${esc(dlg.ok)}</p>`:'')+`<div class="frm"><label for="npw">New password<input id="npw" type="password" data-f="pw" autocomplete="new-password" value="${esc(dlg.pw)}"></label><button data-a="newpw" ${dlg.busy?'disabled':''}>Change password</button></div>`+opt2('Sign out','Clears the sessions from this browser. They stay online.',`<button data-a="signout" ${dlg.busy?'disabled':''}>Sign out</button>`)}
+ return hd('Account',nameOf(who?.email))+(dlg.e?`<p class="err" role="alert">${esc(dlg.e)}</p>`:'')+(dlg.ok?`<p role="status" class="pos">${esc(dlg.ok)}</p>`:'')+skinPick()+`<div class="frm"><label for="npw">New password<input id="npw" type="password" data-f="pw" autocomplete="new-password" value="${esc(dlg.pw)}"></label><button data-a="newpw" ${dlg.busy?'disabled':''}>Change password</button></div>`+opt2('Sign out','Clears the sessions from this browser. They stay online.',`<button data-a="signout" ${dlg.busy?'disabled':''}>Sign out</button>`)}
 addEventListener('storage',e=>{if(e.key!=AKEY)return;const was=who;who=get(AKEY,null);let left=null;try{left=localStorage.getItem(KEY)}catch(x){}if(!who&&!left)wipe();else if(!was!=!who){if(who&&left&&left!=lastJson)take(left);else{if(who&&!left){DB={v:1,list:[]};lastJson=J(DB);S=null;V={...V,home:true,sid:null}}if(!who)lg.e=AGAIN;close();render()}soon(200)}});
 addEventListener('online',()=>soon(200));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)soon(200)});
