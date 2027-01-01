@@ -21,6 +21,8 @@ Courts have start, pause, stop and a match clock. A score takes two taps. Teams 
 
 On the organizer's phone every court is a short strip, so three fit on one screen. Yellow buttons are the ones waiting for you. The number of courts, **Share** and the TV display are under **⋯**.
 
+On screens at least 1536 px wide the **Play** page uses the full width: courts on the left, the next matches in a panel on the right, finished matches under the courts.
+
 **From above / Isometric** above the courts changes how they are drawn, in tournaments, open play and on the TV display. On the organizer's phone it is under **⋯**. Each device remembers its own choice. The home and sign-in pages always show the isometric court.
 
 When a match ends, its court shows the winner and the score for a few seconds on the TV display, the links and the organizer's other devices. The device that saved the score shows it full screen. Devices set to reduce motion show the winner without the animation.
